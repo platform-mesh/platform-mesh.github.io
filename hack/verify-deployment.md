@@ -92,7 +92,7 @@ No production publication is required for local development. After an authorized
 4. Confirm the root page redirects to `/main/`.
 5. Open main documentation and exercise desktop/mobile navigation, sidebars, search, images, and redirects.
 6. Confirm existing `/release-*/` pages and their assets still load.
-7. Confirm `/install.sh` and `/llms.txt` remain available.
+7. Confirm `/install.sh` and `/llms.txt` remain available and the existing `CNAME` custom-domain configuration is preserved.
 8. Inspect `/versions.js`: it must include main and all published release directories with `index.html`, without PR previews or unpublished directories.
 9. Confirm main's selector can navigate to legacy releases.
 10. Confirm an existing legacy release's selector still understands the shared version-list format.

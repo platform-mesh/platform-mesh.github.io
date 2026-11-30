@@ -174,6 +174,8 @@ The deployment action cleans obsolete combined-site files but preserves:
 - PR preview directories.
 - The shared root-level `versions.js` until the serialized version-list job replaces it.
 
+The pinned deployment action also preserves existing `CNAME` and `.nojekyll` files when they are absent from the build output. The local deployment test verifies these defaults together with nested release and preview preservation using rsync.
+
 `content/index.md` is the sole source of the root entry page. `install.sh` and `llms.txt` are copied into the build output rather than published through a separate root-file deployment.
 
 GitHub Pages should be configured to deploy from the `gh-pages` branch at `/ (root)`. The publishing workflow uses the existing platform-mesh-publisher GitHub App token and github-pages environment.
