@@ -2,46 +2,73 @@
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/platform-mesh/platform-mesh.github.io/badge)](https://scorecard.dev/viewer/?uri=github.com/platform-mesh/platform-mesh.github.io)
 
-This is the repository backing the website of the Platform Mesh project.
+This repository backs the website of the Platform Mesh project.
 
-The documentation follows the [Diátaxis](https://diataxis.fr) framework, organised into four sections:
+Documentation lives in `content/main/`. Future release snapshots live alongside it in `content/vXX.YY/`, all maintained on the main branch. VitePress builds them together, using their filesystem paths as public URLs:
 
-- **Tutorials** (`tutorials/`) — guided, learning-oriented walkthroughs.
-- **How-to guides** (`how-to-guides/`) — task-oriented recipes for specific goals.
-- **Concepts** (`concepts/`) — explanation-oriented background on the architecture.
-- **Reference** (`reference/`) — fact-oriented lookup for components and resources.
+```text
+content/main/concepts/architecture.md
+→ /main/concepts/architecture.html
+```
+
+The documentation follows the [Diátaxis](https://diataxis.fr) framework:
+
+- **Tutorials** (`content/main/tutorials/`) – guided, learning-oriented walkthroughs.
+- **How-to guides** (`content/main/how-to-guides/`) – task-oriented recipes.
+- **Concepts** (`content/main/concepts/`) – architecture and background explanations.
+- **Reference** (`content/main/reference/`) – components and resource reference.
 
 ## Contributing
 
-We welcome contributions to the Platform Mesh website! If you have
-suggestions, improvements, or bug fixes, please follow these steps:
+1. Fork the repository and create a branch for your changes.
+2. Edit the documentation under `content/main/`.
+3. Follow [STYLE.md](STYLE.md). For a page listed in a sidebar, provide a `title` in YAML frontmatter and, optionally, a shorter `navTitle`.
+4. Add or reorder filenames in the area's `.sidebar.yaml` when changing navigation. Do not put labels or URLs in that file.
+5. Use relative links for documentation pages and release-specific assets, including cross-section links.
+6. Test locally:
 
-1. Fork the repository
-2. Create a new branch for your changes
-3. Make your changes and commit them with a clear message
-4. Test your changes locally:
-   ```bash
-   npm install
-   npm run dev  # Development server at http://localhost:5173
-
-   # Or test with versioning:
-   DOCS_VERSION=main npm run build
-   npm run preview  # Preview at http://localhost:4173/main/
+   ```sh
+   npm ci
+   npm test
+   npm run dev
+   # Open http://localhost:5173/main/
    ```
-5. Push your changes to your fork
-6. Create a pull request against the `main` branch of this repository
 
+   To check the production output:
 
-## Deployment (local and github)
+   ```sh
+   npm run build
+   npm run test:build
+   npm run preview
+   # Open http://localhost:4173/main/
+   ```
 
-For detailed documentation on versioning, local testing, and GitHub Pages deployment, see the documentation:
-- [Deployment How-To Guide](hack/how-to.md) - Complete guide for local testing, version switching, and deploying to GitHub Pages
-- [Verifying Deployment](hack/verify-deployment.md) - Step-by-step verification checklist and troubleshooting
+7. Commit your changes, push to your fork, and open a pull request against main.
 
+To create a future release snapshot:
+
+```sh
+cp -ar content/main content/v26.11
+npm test
+npm run build
+npm run test:build
+```
+
+No central version or sidebar registration is necessary. Existing release branches have not yet been imported; their deployed `/release-*/` sites remain available during the transition.
+
+## Navigation, versioning, and deployment
+
+- [Documentation and deployment guide](hack/how-to.md)
+- [Deployment verification checklist](hack/verify-deployment.md)
+
+Only `content/` is scanned for published Markdown. Repository-maintenance documentation stays outside that directory.
 
 ## Diagrams
 
-Diagrams are done excalidraw and can be found here (read-only link):
+Release-specific diagrams and screenshots live in `content/main/assets/`. Shared branding assets live in `content/public/`.
+
+Diagrams are made with Excalidraw. The shared drawing is available through this read-only link:
+
 https://link.excalidraw.com/readonly/NGxHb0Dkpp1pZKTFeW1h?darkMode=true
 
 <p align="center"><img alt="Bundesministerium für Wirtschaft und Energie (BMWE)-EU funding logo" src="https://apeirora.eu/assets/img/BMWK-EU.png" width="400"/></p>

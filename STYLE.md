@@ -27,7 +27,9 @@ The guide is intentionally short. If a question is not answered here, fall back 
 
 ## Information architecture (Diátaxis)
 
-Every page lives in exactly one Diátaxis quadrant. The four sidebars (`/tutorials/`, `/how-to-guides/`, `/concepts/`, `/reference/`) reflect this. **Do not mix types on a single page** — cross-reference instead.
+Every page lives in exactly one Diátaxis quadrant. The four areas under `content/main/` (`tutorials/`, `how-to-guides/`, `concepts/`, `reference/`) reflect this. **Do not mix types on a single page** – cross-reference instead.
+
+Each area's `.sidebar.yaml` lists Markdown filenames in navigation order. A listed page must have a `title` in YAML frontmatter, or a `navTitle` for a shorter navigation label. Labels belong in page frontmatter, not in the sidebar file.
 
 | Type | What it does | Voice | Code |
 | --- | --- | --- | --- |
@@ -186,12 +188,14 @@ Avoid `[brackets]`, `UPPER_SNAKE` (except for actual environment variables), or 
 - A how-to guide links to the concept it assumes and the reference it uses
 - A tutorial closes with `## Next` (continuation) and `Optional branches:` (alternatives) instead of `## Related` — this is the established tutorial pattern
 
-Use root-relative paths for cross-section links and relative paths within a section:
+Use paths relative to the Markdown file for all documentation links, including cross-section links. This keeps links inside the current release when a version directory is copied:
 
 ```markdown
-- [API sharing](./api-sharing.md)                              ← within concepts/
-- [api-syncagent reference](/reference/components/api-syncagent.md)   ← cross-section
+- [API sharing](./api-sharing.md)
+- [api-syncagent reference](../reference/components/api-syncagent.md)
 ```
+
+Release-specific images also use relative paths and live inside the version directory, for example `../assets/diagrams/p-to-c-kcp-mesh.svg`.
 
 ## Forbidden words and phrases
 
@@ -209,9 +213,13 @@ Use root-relative paths for cross-section links and relative paths within a sect
 
 ## Reference page template
 
-Reference component pages (`/reference/components/*.md`) follow this template. Match the order; omit sections that do not apply.
+Reference component pages (`content/main/reference/components/*.md`) follow this template. Match the order; omit sections that do not apply.
 
 ```markdown
+---
+title: <Component name>
+---
+
 # <Component name>
 
 <one-paragraph intro: what this component is and what it integrates with>
