@@ -1,0 +1,17 @@
+- platform-mesh-manifesto.md
+- architecture.md
+- personas/index.md
+- account-model.md
+- control-planes.md
+- identity-and-authorization.md
+- security/index.md
+- security/authentication.md
+- security/authorization.md
+- api-sharing.md
+- integration-paths.md
+- interaction-patterns/provider-to-consumer.md
+- interaction-patterns/provider-to-provider.md
+- interaction-patterns/cross-consumption.md
+- integration/api-syncagent.md
+- integration/multicluster-runtime.md
+- observability.md

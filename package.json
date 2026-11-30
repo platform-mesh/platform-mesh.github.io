@@ -1,5 +1,6 @@
 {
   "devDependencies": {
+    "debug": "^4.4.3",
     "esbuild": "0.28.2",
     "vitepress": "1.6.4",
     "vitepress-plugin-mermaid": "2.0.17",
@@ -9,13 +10,14 @@
     "dev": "vitepress dev",
     "build": "vitepress build",
     "preview": "vitepress preview",
-    "test": "node --test hack/*.test.mjs"
+    "test": "node --test hack/*.test.mjs",
+    "test:build": "node hack/verify-build.mjs"
   },
   "dependencies": {
     "markdown-it-footnote": "^4.0.0",
     "medium-zoom": "^1.1.0"
   },
   "overrides": {
-    "vite": "8.3.8"
+    "vite": "6.4.6"
   }
 }

@@ -12,20 +12,21 @@ test('discovers deployed releases, sorts numerically, and preserves legacy navig
   for (const name of [
     'main', 'release-0.1', 'release-0.2', 'release-0.3', 'release-0.5',
     'release-26.9', 'release-26.10', 'release-27.1', 'pr-preview',
-    'release-unpublished', 'release-26.11',
+    'release-unpublished', 'release-26.11', 'v26.11', 'v26.10', 'v27.2', 'v28.1',
   ]) {
     await mkdir(join(root, name))
-    if (name !== 'release-26.11') await writeFile(join(root, name, 'index.html'), '')
+    if (!['release-26.11', 'v28.1'].includes(name)) await writeFile(join(root, name, 'index.html'), '')
   }
   await writeFile(join(root, 'release-28.1'), 'not a directory')
 
   const versions = await generateVersions(root)
   assert.deepEqual(versions.map(v => v.name), [
-    'main', 'release-27.1', 'release-26.10', 'release-26.9',
+    'main', 'v27.2', 'release-27.1', 'v26.11', 'v26.10', 'release-26.10', 'release-26.9',
     'release-0.5', 'release-0.3', 'release-0.2', 'release-0.1',
   ])
   assert.equal(versions[0].label, 'main (latest)')
-  assert.equal(versions[2].label, 'v26.10')
+  assert.equal(versions[4].label, 'v26.10')
+  assert.equal(versions[5].label, 'v26.10')
   assert.deepEqual(versions.filter(v => v.rootOnly).map(v => v.name), [
     'release-0.2', 'release-0.1',
   ])

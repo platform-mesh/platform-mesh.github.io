@@ -1,15 +1,15 @@
-#!/usr/bin/env node
-// Generate the shared script from successfully deployed documentation, not
-// branches that might not have a working deployment yet. No npm dependencies.
+// Generate the shared script from built/deployed documentation. Include legacy
+// release directories during the transition to directory-based source versions.
 import { access, mkdir, readdir, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { isVersionName } from './version-paths.mjs'
 
 export async function generateVersions(deploymentDirectory) {
   const versions = []
   for (const entry of await readdir(deploymentDirectory, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue
-    if (entry.name !== 'main' && !/^release-\d+\.\d+$/.test(entry.name)) continue
+    if (!isVersionName(entry.name)) continue
     try {
       await access(join(deploymentDirectory, entry.name, 'index.html'))
     } catch (error) {
@@ -18,14 +18,15 @@ export async function generateVersions(deploymentDirectory) {
     }
     versions.push({
       name: entry.name,
-      label: entry.name === 'main' ? 'main (latest)' : `v${entry.name.slice('release-'.length)}`,
+      label: entry.name === 'main' ? 'main (latest)' : entry.name.replace(/^release-/, 'v'),
       ...(['release-0.1', 'release-0.2'].includes(entry.name) ? { rootOnly: true } : {}),
     })
   }
   return versions.sort((a, b) => {
     if (a.name === 'main') return -1
     if (b.name === 'main') return 1
-    return b.name.localeCompare(a.name, 'en', { numeric: true })
+    return b.name.replace(/^release-/, 'v').localeCompare(a.name.replace(/^release-/, 'v'), 'en', { numeric: true })
+      || b.name.localeCompare(a.name)
   })
 }
 

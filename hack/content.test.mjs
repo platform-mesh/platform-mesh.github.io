@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { test } from 'node:test'
+import { loadNavigation, readFrontmatter } from './docs-navigation.mjs'
+import { redirectURL } from './redirects.mjs'
+import { parse } from 'yaml'
+
+const root = fileURLToPath(new URL('../', import.meta.url))
+const content = resolve(root, 'content')
+const walk = directory => readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
+  const file = resolve(directory, entry.name)
+  return entry.isDirectory() ? walk(file) : entry.isFile() ? [file] : []
+})
+
+test('the actual content has valid sidebars and copy-safe links and redirects', () => {
+  const navigation = loadNavigation(content)
+  assert.ok(navigation.versions.some(version => version.name === 'main'))
+  assert.ok(navigation.sidebar['/main/concepts/'].some(item => item.link === '/main/concepts/architecture.html'))
+  for (const version of navigation.versions) {
+    const versionRoot = resolve(content, version.name)
+    for (const file of walk(versionRoot).filter(file => file.endsWith('.md'))) {
+      const source = readFileSync(file, 'utf8')
+      assert.doesNotMatch(source, /\]\(\/(?!\/)|(?:href|src)=["']\/(?!\/)/, `${file}: documentation links and assets must be relative`)
+      const data = readFrontmatter(file)
+      if (data.redirect) redirectURL(file.slice(content.length + 1), data.redirect)
+      for (const action of data.hero?.actions || []) {
+        assert.ok(!action.link.startsWith('/'), `${file}: homepage actions must be relative`)
+      }
+      // Relative Markdown links should not escape the release directory.
+      for (const match of source.matchAll(/\]\((\.{1,2}\/[^\s)#?]+)/g)) {
+        const target = resolve(dirname(file), match[1])
+        assert.ok(target.startsWith(versionRoot + '/'), `${file}: ${match[1]} escapes its release`)
+      }
+    }
+  }
+})
+
+test('main deployment preserves legacy releases, previews, and the shared version list', () => {
+  const workflow = parse(readFileSync(resolve(root, '.github/workflows/release.yml'), 'utf8'))
+  assert.deepEqual(workflow.on.push.branches, ['main'])
+  assert.equal(workflow.jobs.build.if, "${{ github.ref == 'refs/heads/main' }}")
+  const steps = workflow.jobs.build.steps
+  const deploy = steps.find(step => step.uses?.startsWith('JamesIves/github-pages-deploy-action@'))
+  assert.equal(deploy.with['target-folder'], '.')
+  assert.deepEqual(deploy.with['clean-exclude'].trim().split('\n'), ['pr-preview', 'release-*', 'versions.js'])
+  assert.ok(steps.some(step => step.run === 'rm .vitepress/dist/versions.js'))
+  assert.equal(workflow.jobs.versions.concurrency.group, 'pages-shared-versions')
+})

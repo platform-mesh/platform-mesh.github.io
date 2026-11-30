@@ -1,0 +1,15 @@
+- install-platform-mesh.md
+- set-up-remote-deployment.md
+- install-air-gapped.md
+- upgrading/26.11/index.md
+- upgrading/0.5/index.md
+- upgrading/0.4/index.md
+- upgrading/0.3/index.md
+- upgrading/0.2/index.md
+- onboard-organization.md
+- onboard-managed-service.md
+- access-keycloak.md
+- access-openfga.md
+- access-kcp-admin.md
+- access-observability.md
+- troubleshoot-local-setup.md
