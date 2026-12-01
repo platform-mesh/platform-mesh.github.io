@@ -17,7 +17,7 @@
 <script setup lang="ts">
 import { computed, ref, onMounted } from 'vue'
 import { useData, useRoute } from 'vitepress'
-import { versionFromPath, versionSwitchTarget } from '../../../hack/version-paths.mjs'
+import { mergeVersions, versionFromPath, versionSwitchTarget } from '../../../hack/version-paths.mjs'
 
 interface Version {
   name: string
@@ -39,16 +39,7 @@ const currentVersion = computed(() => versionFromPath(
   page.value.relativePath === '404.md' ? route.path : page.value.relativePath,
   page.value.relativePath === '404.md' ? site.value.base : '/',
 ))
-const versions = computed(() => {
-  const combined = new Map<string, Version>()
-  for (const version of [...deployedVersions.value, ...builtVersions.value]) combined.set(version.name, version)
-  return [...combined.values()].sort((a, b) => {
-    if (a.name === 'main') return -1
-    if (b.name === 'main') return 1
-    return b.name.replace(/^release-/, 'v').localeCompare(a.name.replace(/^release-/, 'v'), 'en', { numeric: true })
-      || b.name.localeCompare(a.name)
-  })
-})
+const versions = computed<Version[]>(() => mergeVersions(deployedVersions.value, builtVersions.value))
 
 async function switchVersion(event: Event) {
   const name = (event.target as HTMLSelectElement).value

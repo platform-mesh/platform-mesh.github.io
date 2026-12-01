@@ -21,12 +21,12 @@ test('discovers deployed releases, sorts numerically, and preserves legacy navig
 
   const versions = await generateVersions(root)
   assert.deepEqual(versions.map(v => v.name), [
-    'main', 'v27.2', 'release-27.1', 'v26.11', 'v26.10', 'release-26.10', 'release-26.9',
+    'main', 'v27.2', 'release-27.1', 'v26.11', 'v26.10', 'release-26.9',
     'release-0.5', 'release-0.3', 'release-0.2', 'release-0.1',
   ])
   assert.equal(versions[0].label, 'main (latest)')
   assert.equal(versions[4].label, 'v26.10')
-  assert.equal(versions[5].label, 'v26.10')
+  assert.ok(!versions.some(version => version.name === 'release-26.10'))
   assert.deepEqual(versions.filter(v => v.rootOnly).map(v => v.name), [
     'release-0.2', 'release-0.1',
   ])

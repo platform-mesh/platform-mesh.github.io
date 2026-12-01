@@ -3,7 +3,7 @@
 import { access, mkdir, readdir, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { isVersionName } from './version-paths.mjs'
+import { isVersionName, mergeVersions } from './version-paths.mjs'
 
 export async function generateVersions(deploymentDirectory) {
   const versions = []
@@ -22,12 +22,7 @@ export async function generateVersions(deploymentDirectory) {
       ...(['release-0.1', 'release-0.2'].includes(entry.name) ? { rootOnly: true } : {}),
     })
   }
-  return versions.sort((a, b) => {
-    if (a.name === 'main') return -1
-    if (b.name === 'main') return 1
-    return b.name.replace(/^release-/, 'v').localeCompare(a.name.replace(/^release-/, 'v'), 'en', { numeric: true })
-      || b.name.localeCompare(a.name)
-  })
+  return mergeVersions(versions)
 }
 
 export function renderVersions(versions) {

@@ -1,10 +1,21 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { canonicalPagePath, versionFromPath, versionNavigationLink, versionSwitchTarget } from './version-paths.mjs'
+import { canonicalPagePath, mergeVersions, versionFromPath, versionNavigationLink, versionSwitchTarget } from './version-paths.mjs'
 import { redirectURL } from './redirects.mjs'
 
 const main = { name: 'main', label: 'main (latest)' }
 const release = { name: 'v26.11', label: 'v26.11' }
+
+test('imported versions replace duplicate legacy options and retain built page lists', () => {
+  const built = { name: 'v26.10', label: 'v26.10', pages: ['/', '/concepts/'] }
+  assert.deepEqual(mergeVersions([
+    { name: 'release-26.10', label: 'v26.10' },
+    { name: 'release-0.2', label: 'v0.2', rootOnly: true },
+    { name: 'v26.10', label: 'v26.10' },
+    main,
+  ], [main, built]), [main, built, { name: 'release-0.2', label: 'v0.2', rootOnly: true }])
+  assert.deepEqual(mergeVersions([{ name: 'release-26.10', label: 'v26.10' }]), [{ name: 'release-26.10', label: 'v26.10' }])
+})
 
 test('detects current versions in production, preview, and source paths', () => {
   assert.equal(versionFromPath('main/concepts/index.md'), 'main')

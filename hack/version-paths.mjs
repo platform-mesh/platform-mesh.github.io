@@ -2,6 +2,20 @@
 // independent of Node APIs so version-aware navigation also works during SSR.
 export const isVersionName = name => name === 'main' || /^(?:v|release-)\d+\.\d+$/.test(name)
 
+// Prefer imported directories over their legacy deployed aliases, including
+// when a browser has loaded an older shared /versions.js during deployment.
+export function mergeVersions(...lists) {
+  const combined = new Map()
+  for (const version of lists.flat()) combined.set(version.name, version)
+  return [...combined.values()]
+    .filter(version => !version.name.startsWith('release-') || !combined.has(version.name.replace(/^release-/, 'v')))
+    .sort((a, b) => {
+      if (a.name === 'main') return -1
+      if (b.name === 'main') return 1
+      return b.name.replace(/^release-/, 'v').localeCompare(a.name.replace(/^release-/, 'v'), 'en', { numeric: true })
+    })
+}
+
 export function versionFromPath(path, base = '/') {
   const pathname = path.split(/[?#]/)[0]
   const normalizedBase = '/' + base.split('/').filter(Boolean).join('/') + '/'
