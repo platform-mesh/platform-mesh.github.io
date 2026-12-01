@@ -1,24 +1,24 @@
 - Foundations:
-    - platform-mesh-manifesto.md
-    - architecture.md
-    - personas/index.md
+  - platform-mesh-manifesto.md
+  - architecture.md
+  - personas/index.md
 - Account and control plane:
-    - account-model.md
-    - control-planes.md
-    - identity-and-authorization.md
+  - account-model.md
+  - control-planes.md
+  - identity-and-authorization.md
 - Security architecture:
-    - security/index.md
-    - security/authentication.md
-    - security/authorization.md
+  - security/index.md
+  - security/authentication.md
+  - security/authorization.md
 - API and integration:
-    - api-sharing.md
-    - integration-paths.md
+  - api-sharing.md
+  - integration-paths.md
 - Interaction patterns:
-    - interaction-patterns/provider-to-consumer.md
-    - interaction-patterns/provider-to-provider.md
-    - interaction-patterns/cross-consumption.md
+  - interaction-patterns/provider-to-consumer.md
+  - interaction-patterns/provider-to-provider.md
+  - interaction-patterns/cross-consumption.md
 - Integration:
-    - integration/api-syncagent.md
-    - integration/multicluster-runtime.md
+  - integration/api-syncagent.md
+  - integration/multicluster-runtime.md
 - Operations:
-    - observability.md
+  - observability.md
