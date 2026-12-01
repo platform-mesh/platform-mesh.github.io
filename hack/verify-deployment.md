@@ -20,7 +20,8 @@ Open `http://localhost:4173/` and verify:
 - [ ] Clicking several documentation links works without a full page reload.
 - [ ] Local search finds relevant main documentation.
 - [ ] Images and diagrams render.
-- [ ] Old main documentation redirect stubs reach their new locations.
+- [ ] Version-local documentation redirect stubs reach their new locations.
+- [ ] `/getting-started/` and `/main/getting-started/` redirect to the production 0.2 archive, along with their individual legacy page URLs. This deliberately leaves the local site because the archive is not included in local builds.
 - [ ] Navigation also works at mobile viewport widths.
 
 `npm run test:build` checks local rendered links and redirects, regular and lean page bundles, required root files, and the deployment base. Missing lean bundles can break client navigation even when a build reports success.
@@ -37,7 +38,7 @@ Open `http://localhost:4173/pr-preview/pr-123/main/` and verify:
 
 - [ ] Navigation, redirects, logos, diagrams, and screenshots retain the preview prefix.
 - [ ] The version selector uses only versions included in the preview build.
-- [ ] No documentation navigation goes to production.
+- [ ] Ordinary documentation navigation stays in the preview. Centralized compatibility redirects deliberately go to the production 0.2 archive.
 
 The PR workflow currently builds and verifies preview-prefixed output; it does not publish a preview site.
 
@@ -78,6 +79,8 @@ No production publication is required for local development. After an authorized
    gh-pages/
      index.html
      versions.js
+     .nojekyll
+     getting-started/        # Generated compatibility redirects, no Markdown
      install.sh
      llms.txt
      assets/
@@ -91,7 +94,7 @@ No production publication is required for local development. After an authorized
 
 4. Confirm the root page redirects to `/main/`.
 5. Open main documentation and exercise desktop/mobile navigation, sidebars, search, images, and redirects.
-6. Confirm existing `/release-*/` pages and their assets still load.
+6. Confirm existing `/release-*/` pages and their assets still load. Check `/getting-started/`, `/getting-started/quick-start.html`, and `/main/getting-started/` redirect to the corresponding `/release-0.2/getting-started/` pages. Confirm `.nojekyll` exists and stale root-level Markdown is no longer rendered by Jekyll.
 7. Confirm `/install.sh` and `/llms.txt` remain available and the existing `CNAME` custom-domain configuration is preserved.
 8. Inspect `/versions.js`: it must include main and all published release directories with `index.html`, without PR previews or unpublished directories.
 9. Confirm main's selector can navigate to legacy releases.

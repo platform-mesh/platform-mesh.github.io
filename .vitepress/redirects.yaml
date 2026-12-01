@@ -1,0 +1,14 @@
+# Pre-0.3 documentation URLs belong to the archived 0.2 documentation.
+# Use absolute URLs because legacy deployments are not part of local/PR builds.
+/getting-started/: https://platform-mesh.io/release-0.2/getting-started/
+/getting-started/example-msp.html: https://platform-mesh.io/release-0.2/getting-started/example-msp.html
+/getting-started/next-steps.html: https://platform-mesh.io/release-0.2/getting-started/next-steps.html
+/getting-started/quick-start.html: https://platform-mesh.io/release-0.2/getting-started/quick-start.html
+/getting-started/troubleshooting.html: https://platform-mesh.io/release-0.2/getting-started/troubleshooting.html
+
+# Preserve bookmarks that included the main deployment prefix as well.
+/main/getting-started/: https://platform-mesh.io/release-0.2/getting-started/
+/main/getting-started/example-msp.html: https://platform-mesh.io/release-0.2/getting-started/example-msp.html
+/main/getting-started/next-steps.html: https://platform-mesh.io/release-0.2/getting-started/next-steps.html
+/main/getting-started/quick-start.html: https://platform-mesh.io/release-0.2/getting-started/quick-start.html
+/main/getting-started/troubleshooting.html: https://platform-mesh.io/release-0.2/getting-started/troubleshooting.html

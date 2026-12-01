@@ -90,7 +90,24 @@ Release-specific diagrams, screenshots, and examples belong inside the version d
 
 `content/public/` contains deliberately shared assets, such as logos and the favicon. Updating a shared asset affects every version. Referencing shared assets from theme components requires `withBase()` so PR-preview prefixes are respected.
 
-### Redirect stubs
+### Centralized legacy redirects
+
+Site-wide compatibility URLs are listed in `.vitepress/redirects.yaml`, outside the versioned content:
+
+```yaml
+/getting-started/: https://platform-mesh.io/release-0.2/getting-started/
+/getting-started/quick-start.html: https://platform-mesh.io/release-0.2/getting-started/quick-start.html
+```
+
+This is a custom build integration, not a native VitePress redirect setting. Source paths must start with `/` and end in `/` or `.html`. Destinations can be HTTPS URLs or absolute paths within this site. Directory paths generate `index.html`; the same output serves explicit `index.html` requests. GitHub Pages handles its usual directory and extensionless aliases.
+
+The development server serves HTTP 302 redirects and reads YAML changes immediately. Static builds generate small, standalone HTML files with a JavaScript `location.replace`, meta refresh, and visible fallback link. JavaScript preserves query strings and anchors unless the destination specifies its own. GitHub Pages cannot configure real HTTP 301/302 responses for these routes.
+
+Site-relative destinations receive the preview base. Absolute HTTPS destinations do not: the 0.2 archive is an existing production deployment, not part of local or PR builds. Both `/getting-started/...` and `/main/getting-started/...` point to `/release-0.2/getting-started/...`. Update this one file if that archive is moved to a new version prefix later.
+
+Redirect generation fails rather than overwriting a built page. These compatibility files are not Markdown pages, sidebar entries, or search-index content. Do not copy them into each release. The obsolete `content/main/getting-started/` directory has been removed.
+
+### Version-local redirect stubs
 
 A page can redirect to another page using our custom relative `redirect` field:
 
@@ -179,6 +196,8 @@ The deployment action cleans obsolete combined-site files but preserves:
 - The shared root-level `versions.js` until the serialized version-list job replaces it.
 
 The pinned deployment action also preserves existing `CNAME` and `.nojekyll` files when they are absent from the build output. The local deployment test verifies these defaults together with nested release and preview preservation using rsync.
+
+The build writes `.nojekyll` to disable GitHub Pages' Jekyll processing. This prevents leftover Markdown from becoming a second, unstyled documentation site. Root-level compatibility pages such as `/getting-started/` come from the centralized redirect list, not Markdown.
 
 `content/index.md` is the sole source of the root entry page. `install.sh` and `llms.txt` are copied into the build output rather than published through a separate root-file deployment.
 

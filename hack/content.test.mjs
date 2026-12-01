@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
-import { readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
 import { loadNavigation, readFrontmatter } from './docs-navigation.mjs'
 import { redirectURL } from './redirects.mjs'
 import { parse } from 'yaml'
+import { loadLegacyRedirects } from './legacy-redirects.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const content = resolve(root, 'content')
@@ -41,6 +42,19 @@ test('the actual content has valid sidebars and copy-safe links and redirects', 
       }
     }
   }
+})
+
+test('getting-started compatibility URLs live only in the centralized redirect list', () => {
+  assert.ok(!existsSync(resolve(content, 'main/getting-started')))
+  const redirects = loadLegacyRedirects(resolve(root, '.vitepress/redirects.yaml'))
+  for (const prefix of ['', '/main']) {
+    for (const suffix of ['/', '/example-msp.html', '/next-steps.html', '/quick-start.html', '/troubleshooting.html']) {
+      const entry = redirects.find(entry => entry.source === `${prefix}/getting-started${suffix}`)
+      assert.equal(entry?.destination, `https://platform-mesh.io/release-0.2/getting-started${suffix}`)
+    }
+  }
+  const main = loadNavigation(content).versions.find(version => version.name === 'main')
+  assert.ok(!main.pages.some(page => page.startsWith('/getting-started/')), 'legacy redirects must not become main documentation pages')
 })
 
 test('main deployment preserves legacy releases, previews, and the shared version list', () => {

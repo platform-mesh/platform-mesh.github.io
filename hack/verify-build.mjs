@@ -3,6 +3,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { resolve, relative } from 'node:path'
 import { runInNewContext } from 'node:vm'
 import { fileURLToPath } from 'node:url'
+import { loadLegacyRedirects, legacyRedirectTarget } from './legacy-redirects.mjs'
 
 export function verifyBuild(directory, base = '/') {
   const root = resolve(directory)
@@ -31,9 +32,11 @@ export function verifyBuild(directory, base = '/') {
     const redirect = source.match(/http-equiv="refresh"[^>]*content="0; url=([^"<>]+)"/)
     if (redirect) {
       const url = new URL(redirect[1], pageURL)
-      assert.ok(url.pathname.startsWith(normalizedBase), `${file}: redirect escapes build base`)
-      const target = resolve(root, url.pathname.slice(normalizedBase.length))
-      assert.ok(existsSync(target) && statSync(target).isFile() || existsSync(resolve(target, 'index.html')), `${file}: missing redirect destination`)
+      if (url.origin === 'https://docs.invalid') {
+        assert.ok(url.pathname.startsWith(normalizedBase), `${file}: redirect escapes build base`)
+        const target = resolve(root, url.pathname.slice(normalizedBase.length))
+        assert.ok(existsSync(target) && statSync(target).isFile() || existsSync(resolve(target, 'index.html')), `${file}: missing redirect destination`)
+      }
     }
   }
   // VitePress's router needs both regular and lean page bundles. Vite 8 can
@@ -47,7 +50,14 @@ export function verifyBuild(directory, base = '/') {
   const window = {}
   runInNewContext(readFileSync(resolve(root, 'versions.js'), 'utf8'), { window })
   assert.ok(window.PLATFORM_MESH_VERSIONS.some(version => version.name === 'main'))
-  for (const file of ['install.sh', 'llms.txt']) assert.ok(existsSync(resolve(root, file)), `missing ${file}`)
+  for (const file of ['install.sh', 'llms.txt', '.nojekyll']) assert.ok(existsSync(resolve(root, file)), `missing ${file}`)
+  const redirectsFile = fileURLToPath(new URL('../.vitepress/redirects.yaml', import.meta.url))
+  for (const redirect of loadLegacyRedirects(redirectsFile)) {
+    const source = readFileSync(resolve(root, redirect.output), 'utf8')
+    const target = legacyRedirectTarget(redirect.destination, normalizedBase)
+    assert.ok(source.includes(`url=${target}`), `${redirect.source}: missing centralized redirect to ${target}`)
+    assert.ok(source.includes('location.replace('), `${redirect.source}: missing script redirect`)
+  }
   // llms.txt is served at the site root, not processed as VitePress Markdown.
   // Its documentation links must therefore use actual emitted page URLs.
   for (const match of readFileSync(resolve(root, 'llms.txt'), 'utf8').matchAll(/\]\(([^)\s]+)\)/g)) {

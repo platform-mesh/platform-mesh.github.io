@@ -5,6 +5,7 @@ import markdownItFootnote from 'markdown-it-footnote'
 import { loadNavigation, watchNavigation } from '../hack/docs-navigation.mjs'
 import { generateVersions, renderVersions } from '../hack/generate-versions.mjs'
 import { redirectURL } from '../hack/redirects.mjs'
+import { loadLegacyRedirects, writeLegacyRedirects, legacyRedirectsPlugin } from '../hack/legacy-redirects.mjs'
 
 // Versions are source directories, not build bases. Only PR previews need a
 // deployment prefix; production and local development serve the site at /.
@@ -13,6 +14,7 @@ const base = process.env.PAGES_BASE
   : '/'
 const contentDirectory = fileURLToPath(new URL('../content', import.meta.url))
 const configFile = fileURLToPath(import.meta.url)
+const legacyRedirectsFile = fileURLToPath(new URL('redirects.yaml', import.meta.url))
 const navigation = loadNavigation(contentDirectory)
 
 export default withMermaid({
@@ -41,6 +43,9 @@ export default withMermaid({
   async buildEnd(config) {
     // Standalone builds/previews work without consulting gh-pages. Production
     // deployment augments this list with the legacy releases already published.
+    await writeLegacyRedirects(loadLegacyRedirects(legacyRedirectsFile), config.outDir, base)
+    // Never let GitHub Pages render leftover Markdown as a second Jekyll site.
+    await writeFile(`${config.outDir}/.nojekyll`, '')
     await writeFile(`${config.outDir}/versions.js`, renderVersions(await generateVersions(config.outDir)))
     for (const file of ['install.sh', 'llms.txt']) {
       await copyFile(fileURLToPath(new URL(`../${file}`, import.meta.url)), `${config.outDir}/${file}`)
@@ -50,6 +55,7 @@ export default withMermaid({
   vite: {
     plugins: [
       watchNavigation(contentDirectory, configFile, navigation),
+      legacyRedirectsPlugin(legacyRedirectsFile, base),
       {
         name: 'platform-mesh:development-versions',
         configureServer(server) {
