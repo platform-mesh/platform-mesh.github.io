@@ -34,16 +34,20 @@ Only `main` and directories matching `v<number>.<number>` are discovered as docu
 
 ## Sidebar configuration
 
-Each documentation area maintains its own `.sidebar.yaml`, containing an ordered list of Markdown filenames:
+Each documentation area maintains its own `.sidebar.yaml`, containing an ordered list of Markdown filenames and optional named groups:
 
 ```yaml
 - index.md
-- architecture.md
-- personas/index.md
-- personas/platform-owner.md
+- Foundations:
+    - architecture.md
+    - Personas:
+        - personas/index.md
+        - personas/platform-owner.md
 ```
 
-Paths are relative to the sidebar file. They must stay inside its area. Labels, URLs, and grouping objects do not belong in the YAML file.
+Group headings belong in YAML; article labels do not. Each group is a single heading mapped to a non-empty list of filenames or nested groups. Groups are expanded by default. Nesting is limited to six levels, counting both groups and pages, to match VitePress's theme limit.
+
+Paths are relative to the sidebar file, even inside nested groups. They must stay inside its area. Article entries remain plain filenames, never labels, URLs, or VitePress configuration objects. Duplicates are rejected across the entire sidebar, including different groups.
 
 A listed page must provide its label through frontmatter:
 
@@ -56,7 +60,7 @@ navTitle: Architecture
 
 `navTitle` is optional. When absent, the sidebar uses `title`. Headings and filenames are not fallback labels. Missing files, duplicate entries, malformed YAML, and missing titles fail validation.
 
-Unlisted pages remain published and linkable. A subdirectory can have its own `.sidebar.yaml`; VitePress uses the most specific matching area for its pages. Parent sidebar entries remain flat, even when they refer to files in subdirectories.
+Unlisted pages remain published and linkable. A subdirectory can have its own `.sidebar.yaml`; VitePress uses the most specific matching area for its pages. YAML grouping is independent of the filesystem hierarchy and does not change page URLs.
 
 During development, changes to sidebar ordering, navigation titles, or the set of Markdown pages reload VitePress's configuration automatically.
 

@@ -29,7 +29,7 @@ The guide is intentionally short. If a question is not answered here, fall back 
 
 Every page lives in exactly one Diátaxis quadrant. The four areas under `content/main/` (`tutorials/`, `how-to-guides/`, `concepts/`, `reference/`) reflect this. **Do not mix types on a single page** – cross-reference instead.
 
-Each area's `.sidebar.yaml` lists Markdown filenames in navigation order. A listed page must have a `title` in YAML frontmatter, or a `navTitle` for a shorter navigation label. Labels belong in page frontmatter, not in the sidebar file.
+Each area's `.sidebar.yaml` lists Markdown filenames in navigation order, optionally organized under named groups. Group headings belong in YAML; article labels come from frontmatter. A listed page must have a `title` in YAML frontmatter, or a `navTitle` for a shorter navigation label. Labels belong in page frontmatter, not in the sidebar file.
 
 | Type | What it does | Voice | Code |
 | --- | --- | --- | --- |

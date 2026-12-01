@@ -50,7 +50,12 @@ test('discovers copied versions, nested sidebars, and unlisted pages without con
 
 for (const [name, yaml, error] of [
   ['mapping', 'nav: [guide.md]', /expected a YAML list/],
-  ['objects', '- text: Guide\n  link: guide.md', /relative Markdown filename/],
+  ['objects', '- text: Guide\n  link: guide.md', /single group heading/],
+  ['group without a list', '- Guides: guide.md', /must contain a non-empty list/],
+  ['empty group', '- Guides: []', /must contain a non-empty list/],
+  ['blank group heading', '- " ": [guide.md]', /group heading must not be empty/],
+  ['duplicate across groups', '- First: [guide.md]\n- Second: [./guide.md]', /duplicate entry/],
+  ['missing grouped file', '- Guides: [missing.md]', /missing\.md.*file does not exist/],
   ['missing file', '- missing.md', /missing\.md.*file does not exist/],
   ['duplicate', '- guide.md\n- ./guide.md', /duplicate entry/],
   ['outside area', '- ../index.md', /stay inside/],
@@ -64,6 +69,30 @@ for (const [name, yaml, error] of [
     assert.throws(() => loadNavigation(root), error)
   })
 }
+
+test('supports ordered nested groups while keeping article labels in frontmatter', async t => {
+  const { root } = await fixture(t, '- index.md\n- Learning:\n    - Quickstarts:\n        - guide.md\n')
+  assert.deepEqual(loadNavigation(root).sidebar['/main/tutorials/'], [
+    { text: 'Tutorials', link: '/main/tutorials/' },
+    { text: 'Learning', items: [
+      { text: 'Quickstarts', items: [{ text: 'Short guide', link: '/main/tutorials/guide.html' }] },
+    ] },
+  ])
+  const { cp } = await import('node:fs/promises')
+  await cp(join(root, 'main'), join(root, 'v26.11'), { recursive: true })
+  assert.equal(loadNavigation(root).sidebar['/v26.11/tutorials/'][1].items[0].items[0].link, '/v26.11/tutorials/guide.html')
+})
+
+test('rejects nesting beyond the theme limit and recursive YAML aliases', async t => {
+  const { root, area } = await fixture(t)
+  for (const source of [
+    '- One:\n  - Two:\n    - Three:\n      - Four:\n        - Five:\n          - Six:\n            - guide.md\n',
+    '- Loop: &loop\n    - Recursive: *loop\n',
+  ]) {
+    await writeFile(join(area, '.sidebar.yaml'), source)
+    assert.throws(() => loadNavigation(root), /nesting must not exceed 6 levels/)
+  }
+})
 
 test('requires nonempty frontmatter titles, not headings', async t => {
   const { root, area } = await fixture(t)

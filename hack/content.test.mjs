@@ -17,7 +17,13 @@ const walk = directory => readdirSync(directory, { withFileTypes: true }).flatMa
 test('the actual content has valid sidebars and copy-safe links and redirects', () => {
   const navigation = loadNavigation(content)
   assert.ok(navigation.versions.some(version => version.name === 'main'))
-  assert.ok(navigation.sidebar['/main/concepts/'].some(item => item.link === '/main/concepts/architecture.html'))
+  const concepts = navigation.sidebar['/main/concepts/']
+  assert.equal(concepts[0].text, 'Foundations')
+  assert.ok(concepts[0].items.some(item => item.link === '/main/concepts/architecture.html'))
+  const guides = navigation.sidebar['/main/how-to-guides/']
+  assert.deepEqual(guides.map(group => group.text), ['Set up and run', 'Platform operators', 'Access local services', 'Operate the local setup'])
+  assert.equal(guides[0].items[3].text, 'Upgrading')
+  assert.equal(guides[0].items[3].items[0].link, '/main/how-to-guides/upgrading/26.11/')
   for (const version of navigation.versions) {
     const versionRoot = resolve(content, version.name)
     for (const file of walk(versionRoot).filter(file => file.endsWith('.md'))) {

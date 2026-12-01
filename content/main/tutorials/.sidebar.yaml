@@ -1,5 +1,7 @@
-- provider-quick-start.md
-- code-based-provider-quick-start.md
-- explore-example-msp.md
-- consume-service-from-controller.md
-- build-multicluster-runtime-provider.md
+- Quickstarts:
+    - provider-quick-start.md
+    - code-based-provider-quick-start.md
+- Tutorials:
+    - explore-example-msp.md
+    - consume-service-from-controller.md
+    - build-multicluster-runtime-provider.md

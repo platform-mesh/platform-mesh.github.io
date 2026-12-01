@@ -103,7 +103,7 @@ The deployment action must preserve `release-*`, `pr-preview`, and `versions.js`
 
 ### A sidebar page fails validation
 
-Check that `.sidebar.yaml` is a YAML list of relative Markdown filenames. Each listed file must exist inside the sidebar area, appear only once, and provide a non-empty `navTitle` or `title` in frontmatter.
+Check that `.sidebar.yaml` is a YAML list of relative Markdown filenames or named groups. Each group must map one non-empty heading to a non-empty list. Nesting must stay within six levels. Each listed file must exist inside the sidebar area, appear only once across all groups, and provide a non-empty `navTitle` or `title` in frontmatter.
 
 ### A copied version links to main or the site root
 

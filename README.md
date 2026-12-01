@@ -23,7 +23,7 @@ The documentation follows the [Diátaxis](https://diataxis.fr) framework:
 1. Fork the repository and create a branch for your changes.
 2. Edit the documentation under `content/main/`.
 3. Follow [STYLE.md](STYLE.md). For a page listed in a sidebar, provide a `title` in YAML frontmatter and, optionally, a shorter `navTitle`.
-4. Add or reorder filenames in the area's `.sidebar.yaml` when changing navigation. Do not put labels or URLs in that file.
+4. Add or reorder filenames in the area's `.sidebar.yaml` when changing navigation. Named groups can contain filenames or nested groups; article labels still come from frontmatter, not YAML. Do not use URLs.
 5. Use relative links for documentation pages and release-specific assets, including cross-section links.
 6. Test locally:
 
