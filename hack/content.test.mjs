@@ -44,8 +44,10 @@ test('the actual content has valid sidebars and copy-safe links and redirects', 
   }
 })
 
-test('getting-started compatibility URLs live only in the centralized redirect list', () => {
-  assert.ok(!existsSync(resolve(content, 'main/getting-started')))
+test('retired compatibility URLs live only in the centralized redirect list', () => {
+  for (const path of ['main/getting-started', 'main/scenarios', 'main/scenarios.md', 'main/overview']) {
+    assert.ok(!existsSync(resolve(content, path)), `${path}: retired content must not remain in main`)
+  }
   const redirects = loadLegacyRedirects(resolve(root, '.vitepress/redirects.yaml'))
   for (const prefix of ['', '/main']) {
     for (const suffix of ['/', '/example-msp.html', '/next-steps.html', '/quick-start.html', '/troubleshooting.html']) {
@@ -53,8 +55,24 @@ test('getting-started compatibility URLs live only in the centralized redirect l
       assert.equal(entry?.destination, `https://platform-mesh.io/release-0.2/getting-started${suffix}`)
     }
   }
+  for (const prefix of ['', '/main']) {
+    for (const [source, target] of [
+      ['/scenarios.html', '/scenarios.html'],
+      ['/scenarios/', '/scenarios.html'],
+      ['/scenarios/details.html', '/scenarios/details.html'],
+    ]) {
+      const entry = redirects.find(entry => entry.source === prefix + source)
+      assert.equal(entry?.destination, 'https://platform-mesh.io/release-0.2' + target)
+    }
+  }
+  for (const prefix of ['', '/main']) {
+    for (const suffix of ['/', '/account-model.html', '/control-planes.html', '/design-decision.html', '/principles.html']) {
+      const entry = redirects.find(entry => entry.source === `${prefix}/overview${suffix}`)
+      assert.equal(entry?.destination, `https://platform-mesh.io/release-0.2/overview${suffix}`)
+    }
+  }
   const main = loadNavigation(content).versions.find(version => version.name === 'main')
-  assert.ok(!main.pages.some(page => page.startsWith('/getting-started/')), 'legacy redirects must not become main documentation pages')
+  assert.ok(!main.pages.some(page => /^\/(getting-started|scenarios|overview)\//.test(page) || page === '/scenarios.html'), 'legacy redirects must not become main documentation pages')
 })
 
 test('main deployment preserves legacy releases, previews, and the shared version list', () => {

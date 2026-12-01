@@ -105,7 +105,7 @@ The development server serves HTTP 302 redirects and reads YAML changes immediat
 
 Site-relative destinations receive the preview base. Absolute HTTPS destinations do not: the 0.2 archive is an existing production deployment, not part of local or PR builds. Both `/getting-started/...` and `/main/getting-started/...` point to `/release-0.2/getting-started/...`. Update this one file if that archive is moved to a new version prefix later.
 
-Redirect generation fails rather than overwriting a built page. These compatibility files are not Markdown pages, sidebar entries, or search-index content. Do not copy them into each release. The obsolete `content/main/getting-started/` directory has been removed.
+Redirect generation fails rather than overwriting a built page. These compatibility files are not Markdown pages, sidebar entries, or search-index content. Do not copy them into each release. The obsolete `content/main/getting-started/`, `content/main/scenarios/`, and `content/main/overview/` directories, along with `content/main/scenarios.md`, have been removed. Scenarios URLs (`/scenarios.html`, `/scenarios/`, and `/scenarios/details.html`) and all former Overview pages redirect to their 0.2 archive pages as well, with or without the `/main` prefix. This includes Overview's `principles.html` and `design-decision.html`, which had already disappeared from main.
 
 ### Version-local redirect stubs
 

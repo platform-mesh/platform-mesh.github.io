@@ -12,3 +12,23 @@
 /main/getting-started/next-steps.html: https://platform-mesh.io/release-0.2/getting-started/next-steps.html
 /main/getting-started/quick-start.html: https://platform-mesh.io/release-0.2/getting-started/quick-start.html
 /main/getting-started/troubleshooting.html: https://platform-mesh.io/release-0.2/getting-started/troubleshooting.html
+
+# Scenarios was retired alongside Getting started in 0.3.
+/scenarios.html: https://platform-mesh.io/release-0.2/scenarios.html
+/scenarios/: https://platform-mesh.io/release-0.2/scenarios.html
+/scenarios/details.html: https://platform-mesh.io/release-0.2/scenarios/details.html
+/main/scenarios.html: https://platform-mesh.io/release-0.2/scenarios.html
+/main/scenarios/: https://platform-mesh.io/release-0.2/scenarios.html
+/main/scenarios/details.html: https://platform-mesh.io/release-0.2/scenarios/details.html
+
+# Overview was replaced by Concepts in 0.3. Keep old URLs in their 0.2 context.
+/overview/: https://platform-mesh.io/release-0.2/overview/
+/overview/account-model.html: https://platform-mesh.io/release-0.2/overview/account-model.html
+/overview/control-planes.html: https://platform-mesh.io/release-0.2/overview/control-planes.html
+/overview/design-decision.html: https://platform-mesh.io/release-0.2/overview/design-decision.html
+/overview/principles.html: https://platform-mesh.io/release-0.2/overview/principles.html
+/main/overview/: https://platform-mesh.io/release-0.2/overview/
+/main/overview/account-model.html: https://platform-mesh.io/release-0.2/overview/account-model.html
+/main/overview/control-planes.html: https://platform-mesh.io/release-0.2/overview/control-planes.html
+/main/overview/design-decision.html: https://platform-mesh.io/release-0.2/overview/design-decision.html
+/main/overview/principles.html: https://platform-mesh.io/release-0.2/overview/principles.html

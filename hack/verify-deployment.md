@@ -21,7 +21,7 @@ Open `http://localhost:4173/` and verify:
 - [ ] Local search finds relevant main documentation.
 - [ ] Images and diagrams render.
 - [ ] Version-local documentation redirect stubs reach their new locations.
-- [ ] `/getting-started/` and `/main/getting-started/` redirect to the production 0.2 archive, along with their individual legacy page URLs. This deliberately leaves the local site because the archive is not included in local builds.
+- [ ] Legacy Getting started, Scenarios, and Overview URLs redirect to the corresponding production 0.2 archive pages, both at the root and under `/main/`. This deliberately leaves the local site because the archive is not included in local builds.
 - [ ] Navigation also works at mobile viewport widths.
 
 `npm run test:build` checks local rendered links and redirects, regular and lean page bundles, required root files, and the deployment base. Missing lean bundles can break client navigation even when a build reports success.
@@ -81,6 +81,9 @@ No production publication is required for local development. After an authorized
      versions.js
      .nojekyll
      getting-started/        # Generated compatibility redirects, no Markdown
+     scenarios.html
+     scenarios/
+     overview/
      install.sh
      llms.txt
      assets/
@@ -94,7 +97,7 @@ No production publication is required for local development. After an authorized
 
 4. Confirm the root page redirects to `/main/`.
 5. Open main documentation and exercise desktop/mobile navigation, sidebars, search, images, and redirects.
-6. Confirm existing `/release-*/` pages and their assets still load. Check `/getting-started/`, `/getting-started/quick-start.html`, and `/main/getting-started/` redirect to the corresponding `/release-0.2/getting-started/` pages. Confirm `.nojekyll` exists and stale root-level Markdown is no longer rendered by Jekyll.
+6. Confirm existing `/release-*/` pages and their assets still load. Check Getting started, Scenarios, and Overview URLs at both the root and `/main/` redirect to their corresponding `/release-0.2/` pages. Confirm `.nojekyll` exists and stale root-level Markdown is no longer rendered by Jekyll.
 7. Confirm `/install.sh` and `/llms.txt` remain available and the existing `CNAME` custom-domain configuration is preserved.
 8. Inspect `/versions.js`: it must include main and all published release directories with `index.html`, without PR previews or unpublished directories.
 9. Confirm main's selector can navigate to legacy releases.
