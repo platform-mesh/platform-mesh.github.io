@@ -1,7 +1,3 @@
----
-title: Reference
----
-
 # Reference
 
 Use Reference for factual lookup. Three sections, organized by what you are looking up:

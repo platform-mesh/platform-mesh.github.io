@@ -1,7 +1,3 @@
----
-title: How-to guides
----
-
 # How-to guides
 
 How-to guides are task-focused. Use them when you already know what you want to do in a Platform Mesh environment.
