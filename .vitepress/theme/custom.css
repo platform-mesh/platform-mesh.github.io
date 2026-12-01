@@ -96,6 +96,11 @@ img[src='/search.png'] {
 }
 
 
+/* Remove the divider beneath the site title above sidebar navigation. */
+.VPNavBarTitle.has-sidebar .title {
+  border-bottom: none;
+}
+
 /* Separate sidebar sections with spacing rather than divider lines. */
 .VPSidebar .group + .group {
   border-top: none;
