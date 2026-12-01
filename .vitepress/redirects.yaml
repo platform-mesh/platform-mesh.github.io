@@ -32,3 +32,7 @@
 /main/overview/control-planes.html: https://platform-mesh.io/release-0.2/overview/control-planes.html
 /main/overview/design-decision.html: https://platform-mesh.io/release-0.2/overview/design-decision.html
 /main/overview/principles.html: https://platform-mesh.io/release-0.2/overview/principles.html
+
+# Get involved was replaced by Community in 0.3.
+/get-involved.html: https://platform-mesh.io/release-0.2/get-involved.html
+/main/get-involved.html: https://platform-mesh.io/release-0.2/get-involved.html

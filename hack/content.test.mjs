@@ -45,7 +45,7 @@ test('the actual content has valid sidebars and copy-safe links and redirects', 
 })
 
 test('retired compatibility URLs live only in the centralized redirect list', () => {
-  for (const path of ['main/getting-started', 'main/scenarios', 'main/scenarios.md', 'main/overview']) {
+  for (const path of ['main/getting-started', 'main/scenarios', 'main/scenarios.md', 'main/overview', 'main/get-involved.md']) {
     assert.ok(!existsSync(resolve(content, path)), `${path}: retired content must not remain in main`)
   }
   const redirects = loadLegacyRedirects(resolve(root, '.vitepress/redirects.yaml'))
@@ -71,8 +71,12 @@ test('retired compatibility URLs live only in the centralized redirect list', ()
       assert.equal(entry?.destination, `https://platform-mesh.io/release-0.2/overview${suffix}`)
     }
   }
+  for (const prefix of ['', '/main']) {
+    const entry = redirects.find(entry => entry.source === `${prefix}/get-involved.html`)
+    assert.equal(entry?.destination, 'https://platform-mesh.io/release-0.2/get-involved.html')
+  }
   const main = loadNavigation(content).versions.find(version => version.name === 'main')
-  assert.ok(!main.pages.some(page => /^\/(getting-started|scenarios|overview)\//.test(page) || page === '/scenarios.html'), 'legacy redirects must not become main documentation pages')
+  assert.ok(!main.pages.some(page => /^\/(getting-started|scenarios|overview)\//.test(page) || ['/scenarios.html', '/get-involved.html'].includes(page)), 'legacy redirects must not become main documentation pages')
 })
 
 test('main deployment preserves legacy releases, previews, and the shared version list', () => {
