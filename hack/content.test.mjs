@@ -44,6 +44,26 @@ test('the actual content has valid sidebars and copy-safe links and redirects', 
   }
 })
 
+test('26.10 keeps its historical content and grouped navigation separate from main', () => {
+  const navigation = loadNavigation(content)
+  const release = navigation.versions.find(version => version.name === 'v26.10')
+  assert.ok(release, '26.10 must be discovered without central registration')
+  assert.ok(release.pages.includes('/concepts/why-platform-mesh.html'))
+  assert.ok(!release.pages.includes('/concepts/platform-mesh-manifesto.html'))
+  assert.ok(!release.pages.some(page => page.startsWith('/how-to-guides/upgrading/')))
+  const concepts = navigation.sidebar['/v26.10/concepts/']
+  assert.equal(concepts[0].text, 'Foundations')
+  assert.deepEqual(concepts[0].items[0], { text: 'Why Platform Mesh?', link: '/v26.10/concepts/why-platform-mesh.html' })
+  for (const area of ['tutorials', 'how-to-guides', 'concepts', 'reference', 'community']) {
+    assert.ok(navigation.sidebar[`/v26.10/${area}/`], `${area}: release sidebar must be present`)
+  }
+  assert.ok(existsSync(resolve(content, 'v26.10/assets/diagrams/high-level-arch-lgt.svg')))
+  assert.ok(existsSync(resolve(content, 'v26.10/assets/img/pm-portal.png')))
+  for (const path of ['getting-started', 'overview', 'scenarios', 'scenarios.md', 'get-involved.md']) {
+    assert.ok(!existsSync(resolve(content, 'v26.10', path)), `${path}: retired 0.2 remnants must not be reimported`)
+  }
+})
+
 test('retired compatibility URLs live only in the centralized redirect list', () => {
   for (const path of ['main/getting-started', 'main/scenarios', 'main/scenarios.md', 'main/overview', 'main/get-involved.md']) {
     assert.ok(!existsSync(resolve(content, path)), `${path}: retired content must not remain in main`)

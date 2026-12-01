@@ -4,7 +4,7 @@
 
 This repository backs the website of the Platform Mesh project.
 
-Documentation lives in `content/main/`. Future release snapshots live alongside it in `content/vXX.YY/`, all maintained on the main branch. VitePress builds them together, using their filesystem paths as public URLs:
+Development documentation lives in `content/main/`; the imported 26.10 release lives alongside it in `content/v26.10/`. Future snapshots use `content/vXX.YY/`, all maintained on the main branch. VitePress builds them together, using their filesystem paths as public URLs:
 
 ```text
 content/main/concepts/architecture.md
@@ -54,7 +54,9 @@ npm run build
 npm run test:build
 ```
 
-No central version or sidebar registration is necessary. Existing release branches have not yet been imported; their deployed `/release-*/` sites remain available during the transition.
+No central version or sidebar registration is necessary. Version 26.10 has been imported; the older releases are still pending. Existing `/release-*/` deployments remain available for old bookmarks during the transition. See [version import notes](docs/version-imports.md) for source snapshots and adaptations.
+
+The header selector switches between main and imported releases automatically. Local search currently searches all imported versions together; it is not filtered by the selected version.
 
 ## Navigation, versioning, and deployment
 

@@ -15,7 +15,7 @@ content/
     assets/
       diagrams/
       img/
-  v26.11/                   # Example future release, not present yet
+  v26.10/                   # Imported release snapshot
     ...
   public/                   # Shared branding assets
 ```
@@ -179,11 +179,9 @@ Edit `content/main/` for development documentation, or the appropriate `content/
 
 Copying freezes content and navigation, not the rendering toolchain. All versions share the current VitePress configuration, theme, and dependencies. A combined build processes all versions; broken old content can block publication.
 
-### Search policy before importing releases
+### Search policy
 
-Local search currently uses one combined index. With only `content/main/` present, it searches main documentation. Once more version directories are added, results include all those versions.
-
-Before importing old releases, explicitly decide whether combined search is acceptable or implement release-scoped search. Do not assume the version selector filters search results.
+Local search retains the current combined index for the 26.10 import. Results include both main and v26.10 documentation. The version selector does not filter search results; release-scoped search remains a separate enhancement.
 
 ## GitHub Pages deployment
 
@@ -215,7 +213,9 @@ Version switching preserves a page when available. Built-in page lists allow imm
 
 PR previews do not load production's shared list, so switching versions stays inside the preview base.
 
-Existing release source branches and their workflows are not modified by this migration. Their sites stay deployed at `/release-*/` until a separate import and URL-compatibility migration is performed.
+The version list prefers a new `vXX.YY` directory over its matching legacy `release-XX.YY` alias, preventing duplicate labels during the transition. The client also handles stale shared lists this way. Legacy deployments are not deleted or redirected by this preference.
+
+Version 26.10 has been imported from its refreshed upstream branch; see [version import notes](../docs/version-imports.md) for the source commit and adaptations. Other release imports are pending. Existing release source contents and workflows are not modified; their `/release-*/` sites remain available for old bookmarks.
 
 ## Toolchain compatibility
 

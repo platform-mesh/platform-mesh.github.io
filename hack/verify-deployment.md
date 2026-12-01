@@ -13,12 +13,14 @@ npm run preview
 Open `http://localhost:4173/` and verify:
 
 - [ ] The root redirects to `/main/`.
-- [ ] Top navigation links stay inside main.
+- [ ] The header version selector offers main and v26.10.
+- [ ] Switching versions preserves matching pages and falls back to the target homepage for missing pages.
+- [ ] Top navigation links stay inside the selected version.
 - [ ] Sidebar labels match page `navTitle` or `title` frontmatter.
 - [ ] Sidebar ordering matches the area's `.sidebar.yaml`.
 - [ ] Pages absent from the sidebar remain accessible through their direct URLs.
 - [ ] Clicking several documentation links works without a full page reload.
-- [ ] Local search finds relevant main documentation.
+- [ ] Local search finds relevant documentation from both main and v26.10. Search is combined, not filtered by the selector.
 - [ ] Images and diagrams render.
 - [ ] Version-local documentation redirect stubs reach their new locations.
 - [ ] Legacy Getting started, Scenarios, and Overview URLs redirect to the corresponding production 0.2 archive pages, both at the root and under `/main/`. This deliberately leaves the local site because the archive is not included in local builds.
@@ -65,7 +67,7 @@ Verify:
 - [ ] A page absent from the target release falls back to that release's homepage.
 - [ ] The same behavior works inside a preview base.
 
-Remove the temporary directory after testing. Local search is combined across included versions; release-scoped search is a follow-up decision before importing older releases.
+Remove the temporary directory after testing. Local search remains combined across included versions; release-scoped search is a separate enhancement.
 
 ## Verify GitHub Pages after deployment
 
@@ -100,7 +102,7 @@ No production publication is required for local development. After an authorized
 6. Confirm existing `/release-*/` pages and their assets still load. Check Getting started, Scenarios, and Overview URLs at both the root and `/main/` redirect to their corresponding `/release-0.2/` pages. Confirm `.nojekyll` exists and stale root-level Markdown is no longer rendered by Jekyll.
 7. Confirm `/install.sh` and `/llms.txt` remain available and the existing `CNAME` custom-domain configuration is preserved.
 8. Inspect `/versions.js`: it must include main and all published release directories with `index.html`, without PR previews or unpublished directories.
-9. Confirm main's selector can navigate to legacy releases.
+9. Confirm main's selector offers v26.10 only once, prefers `/v26.10/` over `/release-26.10/`, and still offers unimported legacy releases.
 10. Confirm an existing legacy release's selector still understands the shared version-list format.
 
 The deployment action must preserve `release-*`, `pr-preview`, and `versions.js` during its cleanup. The serialized shared-list job uses `pages-shared-versions`, retaining compatibility with existing release workflows.
