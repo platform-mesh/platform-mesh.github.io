@@ -17,10 +17,13 @@ const walk = directory => readdirSync(directory, { withFileTypes: true }).flatMa
 test('the actual content has valid sidebars and copy-safe links and redirects', () => {
   const navigation = loadNavigation(content)
   assert.ok(navigation.versions.some(version => version.name === 'main'))
-  const concepts = navigation.sidebar['/main/concepts/']
+  for (const [area, items] of Object.entries(navigation.sidebar)) {
+    assert.equal(items[0].link, area, `${area}: the section landing page must be the first sidebar entry`)
+  }
+  const concepts = navigation.sidebar['/main/concepts/'].slice(1)
   assert.equal(concepts[0].text, 'Foundations')
   assert.ok(concepts[0].items.some(item => item.link === '/main/concepts/architecture.html'))
-  const guides = navigation.sidebar['/main/how-to-guides/']
+  const guides = navigation.sidebar['/main/how-to-guides/'].slice(1)
   assert.deepEqual(guides.map(group => group.text), ['Set up and run', 'Platform operators', 'Access local services', 'Operate the local setup'])
   assert.equal(guides[0].items[3].text, 'Upgrading')
   assert.equal(guides[0].items[3].items[0].link, '/main/how-to-guides/upgrading/26.11/')

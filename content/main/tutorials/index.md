@@ -1,3 +1,7 @@
+---
+title: Learning path
+---
+
 # Learning path
 
 Tutorials are for learning by doing. Follow them in order if this is your first time using Platform Mesh.

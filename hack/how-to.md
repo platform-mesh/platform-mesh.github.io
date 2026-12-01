@@ -45,6 +45,8 @@ Each documentation area maintains its own `.sidebar.yaml`, containing an ordered
         - personas/platform-owner.md
 ```
 
+List the area's `index.md` first, before any groups, so its landing page is visible and selectable throughout the section.
+
 Group headings belong in YAML; article labels do not. Each group is a single heading mapped to a non-empty list of filenames or nested groups. Groups are expanded by default. Nesting is limited to six levels, counting both groups and pages, to match VitePress's theme limit.
 
 Paths are relative to the sidebar file, even inside nested groups. They must stay inside its area. Article entries remain plain filenames, never labels, URLs, or VitePress configuration objects. Duplicates are rejected across the entire sidebar, including different groups.
