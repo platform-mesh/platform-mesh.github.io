@@ -96,6 +96,11 @@ img[src='/search.png'] {
 }
 
 
+/* Separate sidebar sections with spacing rather than divider lines. */
+.VPSidebar .group + .group {
+  border-top: none;
+}
+
 /* Wrap the text in the right-hand sidebar */
 .VPDocAsideOutline .outline-link {
     white-space: normal !important;
