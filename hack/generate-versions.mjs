@@ -25,7 +25,10 @@ export async function generateVersions(deploymentDirectory) {
         name: entry.name,
         label: entry.name === 'main' ? 'main (latest)' : entry.name.replace(/^release-/, 'v'),
         path: `/${prefix ? prefix + '/' : ''}${entry.name}/`,
-        ...(['release-0.1', 'release-0.2'].includes(entry.name) ? { rootOnly: true } : {}),
+        // Old deployed selectors cannot check page availability. Preserve their
+        // pre-0.3 root fallback even when the imported name replaces the alias.
+        // Current selectors override this with their built-in full page lists.
+        ...(['release-0.1', 'release-0.2', 'v0.1', 'v0.2'].includes(entry.name) ? { rootOnly: true } : {}),
       })
     }
   }

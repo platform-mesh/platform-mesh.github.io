@@ -50,6 +50,25 @@ test('discovers docs versions with their new paths and prefers them over root al
   ])
 })
 
+test('all imported releases suppress their legacy aliases and preserve pre-0.3 fallback for old selectors', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'pm-versions-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const versions = ['main', 'v26.10', 'v0.5', 'v0.4', 'v0.3', 'v0.2', 'v0.1']
+  for (const version of versions) {
+    const directories = [`docs/${version}`, version === 'main' ? 'main' : version.replace(/^v/, 'release-')]
+    for (const directory of directories) {
+      await mkdir(join(root, directory), { recursive: true })
+      await writeFile(join(root, directory, 'index.html'), '')
+    }
+  }
+  const discovered = await generateVersions(root)
+  assert.deepEqual(discovered.map(version => version.name), versions)
+  for (const version of discovered) {
+    assert.equal(version.path, `/docs/${version.name}/`)
+    assert.equal(Boolean(version.rootOnly), ['v0.1', 'v0.2'].includes(version.name))
+  }
+})
+
 test('an empty deployment contains no versions', async t => {
   const root = await mkdtemp(join(tmpdir(), 'pm-versions-'))
   t.after(() => rm(root, { recursive: true, force: true }))

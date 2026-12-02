@@ -31,7 +31,7 @@ This records the source snapshots and mechanical adaptations used when migrating
 
 ### Compatibility and search
 
-The existing `/release-26.10/` deployment remains untouched and continues serving old bookmarks. Once the new version is available, the site's selector and shared version-list generator prefer `v26.10` at `/docs/v26.10/` over the duplicate legacy `release-26.10` option. Other unimported releases remain selectable through their legacy deployments.
+The existing `/release-26.10/` deployment remains untouched and continues serving old bookmarks. Once the new version is available, the site's selector and shared version-list generator prefer `v26.10` at `/docs/v26.10/` over the duplicate legacy `release-26.10` option. All currently published release branches have now been imported. The old deployed directories remain available for existing bookmarks, but the selector prefers their imported counterparts.
 
 Local search retains the current combined index: results can come from shared site content and every imported documentation version. Selecting a documentation version does not filter search results. Release-scoped search remains a separate enhancement.
 
@@ -62,3 +62,35 @@ All three upstream branches were fetched and their local tracking branches fast-
 - Removed trailing whitespace; explicit Markdown hard breaks use backslashes rather than trailing spaces.
 
 Each version was checked with the combined production build, rendered-link/redirect/bundle verification, and the Node.js test suite before proceeding to the next import.
+
+## v0.1 and v0.2
+
+Both upstream branches were fetched and their local tracking branches fast-forwarded before importing.
+
+| Version | Source branch | Source commit | Destination | Documentation pages | Assets |
+| --- | --- | --- | --- | --- | --- |
+| 0.1 | `release-0.1` | `3bb3dd88c39e4dc2f23dae74e7948257f5c0dc72` | `content/docs/v0.1/` | 13 | 29 |
+| 0.2 | `release-0.2` | `f58de0cdee14857fb0504f3cf49bcd8f52efb8ca` | `content/docs/v0.2/` | 13 | 29 |
+
+### Historical structure
+
+These releases predate the Diátaxis restructuring. Their original Getting started, Overview, and Scenarios material is preserved in those directories, including the root `scenarios.md` page. They are genuine documentation in these versions, not the obsolete redirect remnants excluded from 0.3 and later.
+
+The root sidebar links to the original areas. The Scenarios navigation lists the overview and the combined Scenario details file; that overview retains the original Provider-to-Consumer and Provider-to-Provider section links. The details page also exposes those sections in its outline. This avoids introducing duplicate file entries or putting article labels in YAML merely to recreate the old anchor-based sidebar entries.
+
+Marketing homepages are replaced by documentation overviews. Get involved is shared community information and is not copied into either documentation version.
+
+### Mechanical adaptations and repairs
+
+- Converted documentation/image links to relative paths and added frontmatter navigation labels.
+- Added missing page headings where the source contained only body text.
+- Replaced unresolved historical `Project` and `Term` pseudo-components, including tags with attributes, with emphasis while retaining their text. The release themes did not define those components either.
+- Preserved all public diagrams/screenshots byte-identically under assets. Files referenced through the former `docs/public/` path are also imported byte-identically under `assets/source/`, including the bootstrap-process drawing.
+- Preserved intentional Markdown hard breaks while removing trailing whitespace.
+- Kept the different setup instructions and screenshots: 0.1 references Helm charts 0.1.1 and includes Mailpit screenshots, while 0.2 retains its own source instructions and organization-login screenshots. External upstream references are left as recorded in each source snapshot.
+
+### Redirects and switching
+
+The centralized Getting started, Scenarios, and Overview compatibility redirects now point to `/docs/v0.2/...`, making them self-contained in local and PR-preview builds. Get involved redirects to shared `/community/`.
+
+The imported 0.1 and 0.2 versions have full page lists and support matching-page switching between each other. Switching from today's different documentation structure falls back to the selected documentation overview when needed. Current selectors use their built-in full page lists rather than root-only navigation. The shared `versions.js` still marks the oldest imported options root-only for backwards compatibility with frozen legacy clients that cannot check missing pages. The current selector overrides those flags with its built-in page data, so matching-page switching between 0.1 and 0.2 remains available.

@@ -1,38 +1,34 @@
-# Pre-0.3 documentation URLs belong to the archived 0.2 documentation.
-# Use absolute URLs because legacy deployments are not part of local/PR builds.
-/getting-started/: https://platform-mesh.io/release-0.2/getting-started/
-/getting-started/example-msp.html: https://platform-mesh.io/release-0.2/getting-started/example-msp.html
-/getting-started/next-steps.html: https://platform-mesh.io/release-0.2/getting-started/next-steps.html
-/getting-started/quick-start.html: https://platform-mesh.io/release-0.2/getting-started/quick-start.html
-/getting-started/troubleshooting.html: https://platform-mesh.io/release-0.2/getting-started/troubleshooting.html
-
+# Pre-0.3 documentation URLs belong to the imported 0.2 documentation.
+# Site-relative targets work in production, local development, and PR previews.
+/getting-started/: /docs/v0.2/getting-started/
+/getting-started/example-msp.html: /docs/v0.2/getting-started/example-msp.html
+/getting-started/next-steps.html: /docs/v0.2/getting-started/next-steps.html
+/getting-started/quick-start.html: /docs/v0.2/getting-started/quick-start.html
+/getting-started/troubleshooting.html: /docs/v0.2/getting-started/troubleshooting.html
 # Preserve bookmarks that included the main deployment prefix as well.
-/main/getting-started/: https://platform-mesh.io/release-0.2/getting-started/
-/main/getting-started/example-msp.html: https://platform-mesh.io/release-0.2/getting-started/example-msp.html
-/main/getting-started/next-steps.html: https://platform-mesh.io/release-0.2/getting-started/next-steps.html
-/main/getting-started/quick-start.html: https://platform-mesh.io/release-0.2/getting-started/quick-start.html
-/main/getting-started/troubleshooting.html: https://platform-mesh.io/release-0.2/getting-started/troubleshooting.html
-
+/main/getting-started/: /docs/v0.2/getting-started/
+/main/getting-started/example-msp.html: /docs/v0.2/getting-started/example-msp.html
+/main/getting-started/next-steps.html: /docs/v0.2/getting-started/next-steps.html
+/main/getting-started/quick-start.html: /docs/v0.2/getting-started/quick-start.html
+/main/getting-started/troubleshooting.html: /docs/v0.2/getting-started/troubleshooting.html
 # Scenarios was retired alongside Getting started in 0.3.
-/scenarios.html: https://platform-mesh.io/release-0.2/scenarios.html
-/scenarios/: https://platform-mesh.io/release-0.2/scenarios.html
-/scenarios/details.html: https://platform-mesh.io/release-0.2/scenarios/details.html
-/main/scenarios.html: https://platform-mesh.io/release-0.2/scenarios.html
-/main/scenarios/: https://platform-mesh.io/release-0.2/scenarios.html
-/main/scenarios/details.html: https://platform-mesh.io/release-0.2/scenarios/details.html
-
+/scenarios.html: /docs/v0.2/scenarios.html
+/scenarios/: /docs/v0.2/scenarios.html
+/scenarios/details.html: /docs/v0.2/scenarios/details.html
+/main/scenarios.html: /docs/v0.2/scenarios.html
+/main/scenarios/: /docs/v0.2/scenarios.html
+/main/scenarios/details.html: /docs/v0.2/scenarios/details.html
 # Overview was replaced by Concepts in 0.3. Keep old URLs in their 0.2 context.
-/overview/: https://platform-mesh.io/release-0.2/overview/
-/overview/account-model.html: https://platform-mesh.io/release-0.2/overview/account-model.html
-/overview/control-planes.html: https://platform-mesh.io/release-0.2/overview/control-planes.html
-/overview/design-decision.html: https://platform-mesh.io/release-0.2/overview/design-decision.html
-/overview/principles.html: https://platform-mesh.io/release-0.2/overview/principles.html
-/main/overview/: https://platform-mesh.io/release-0.2/overview/
-/main/overview/account-model.html: https://platform-mesh.io/release-0.2/overview/account-model.html
-/main/overview/control-planes.html: https://platform-mesh.io/release-0.2/overview/control-planes.html
-/main/overview/design-decision.html: https://platform-mesh.io/release-0.2/overview/design-decision.html
-/main/overview/principles.html: https://platform-mesh.io/release-0.2/overview/principles.html
-
-# Get involved was replaced by Community in 0.3.
-/get-involved.html: https://platform-mesh.io/release-0.2/get-involved.html
-/main/get-involved.html: https://platform-mesh.io/release-0.2/get-involved.html
+/overview/: /docs/v0.2/overview/
+/overview/account-model.html: /docs/v0.2/overview/account-model.html
+/overview/control-planes.html: /docs/v0.2/overview/control-planes.html
+/overview/design-decision.html: /docs/v0.2/overview/design-decision.html
+/overview/principles.html: /docs/v0.2/overview/principles.html
+/main/overview/: /docs/v0.2/overview/
+/main/overview/account-model.html: /docs/v0.2/overview/account-model.html
+/main/overview/control-planes.html: /docs/v0.2/overview/control-planes.html
+/main/overview/design-decision.html: /docs/v0.2/overview/design-decision.html
+/main/overview/principles.html: /docs/v0.2/overview/principles.html
+# Get involved is shared community information, not versioned documentation.
+/get-involved.html: /community/
+/main/get-involved.html: /community/

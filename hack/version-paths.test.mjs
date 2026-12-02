@@ -17,6 +17,13 @@ test('imported versions replace duplicate legacy options and retain built page l
   assert.deepEqual(mergeVersions([{ name: 'release-26.10', label: 'v26.10' }]), [{ name: 'release-26.10', label: 'v26.10' }])
 })
 
+test('built page lists override pre-0.3 shared-list flags intended for old selectors', () => {
+  const built = { name: 'v0.1', label: 'v0.1', path: '/docs/v0.1/', pages: ['/', '/getting-started/'] }
+  const [selected] = mergeVersions([{ ...built, rootOnly: true }], [built])
+  assert.ok(!selected.rootOnly)
+  assert.equal(versionSwitchTarget('/docs/v0.2/getting-started/', '/', selected, selected.pages), '/docs/v0.1/getting-started/')
+})
+
 test('detects documentation versions in production, preview, and source paths', () => {
   assert.equal(versionFromPath('docs/main/concepts/index.md'), 'main')
   assert.equal(versionFromPath('/docs/v26.11/concepts/architecture.html'), 'v26.11')

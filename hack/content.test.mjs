@@ -57,8 +57,10 @@ test('homepage and Community are shared while documentation has version-specific
     assert.notEqual(readFrontmatter(resolve(content, 'docs', version.name, 'index.md')).layout, 'home')
     const rootSidebar = navigation.sidebar[version.path]
     assert.equal(rootSidebar[0].text, 'Documentation')
-    assert.equal(rootSidebar[0].items.length, 5)
-    for (const area of ['tutorials', 'how-to-guides', 'concepts', 'reference']) {
+    const oldStructure = ['v0.1', 'v0.2'].includes(version.name)
+    assert.equal(rootSidebar[0].items.length, oldStructure ? 4 : 5)
+    const areas = oldStructure ? ['getting-started', 'overview'] : ['tutorials', 'how-to-guides', 'concepts', 'reference']
+    for (const area of areas) {
       assert.deepEqual(navigation.sidebar[`${version.path}${area}/`][0], rootSidebar[0])
     }
   }
@@ -103,6 +105,32 @@ test('0.3 through 0.5 retain their historical installation instructions and avai
   assert.ok(existsSync(resolve(content, 'docs/v0.5/how-to-guides/install-air-gapped.md')))
 })
 
+test('0.1 and 0.2 keep the original documentation structure and installation differences', () => {
+  const navigation = loadNavigation(content)
+  const imported = ['main', 'v26.10', 'v0.5', 'v0.4', 'v0.3', 'v0.2', 'v0.1']
+  assert.deepEqual(navigation.versions.map(version => version.name).filter(name => imported.includes(name)), imported)
+  for (const version of ['v0.1', 'v0.2']) {
+    const release = navigation.versions.find(release => release.name === version)
+    assert.ok(!release.rootOnly, 'imported old releases support matching-page switching')
+    for (const page of ['/getting-started/', '/overview/', '/scenarios.html', '/scenarios/details.html']) {
+      assert.ok(release.pages.includes(page), `${version}: missing historical page ${page}`)
+    }
+    const versionRoot = resolve(content, 'docs', version)
+    assert.ok(!existsSync(resolve(versionRoot, 'tutorials')))
+    assert.ok(!existsSync(resolve(versionRoot, 'get-involved.md')))
+    const guide = readFileSync(resolve(versionRoot, 'getting-started/index.md'), 'utf8')
+    assert.ok(guide.includes('../assets/source/diagrams/Bootstrap-process.excalidraw.svg'))
+    assert.ok(existsSync(resolve(versionRoot, 'assets/source/diagrams/Bootstrap-process.excalidraw.svg')))
+    const scenarios = readFileSync(resolve(versionRoot, 'scenarios.md'), 'utf8')
+    assert.ok(scenarios.includes('./scenarios/details.md#provider-to-provider-p2p'))
+    assert.doesNotMatch(readFileSync(resolve(versionRoot, 'overview/principles.md'), 'utf8'), /<\/?(?:Project|Term)\b/)
+  }
+  assert.match(readFileSync(resolve(content, 'docs/v0.1/getting-started/quick-start.md'), 'utf8'), /git clone --depth 1 --branch 0\.1\.1/)
+  assert.doesNotMatch(readFileSync(resolve(content, 'docs/v0.2/getting-started/quick-start.md'), 'utf8'), /--branch 0\.1\.1/)
+  assert.ok(existsSync(resolve(content, 'docs/v0.1/assets/img/pm-mailpit.png')))
+  assert.ok(existsSync(resolve(content, 'docs/v0.2/assets/img/pm-org-login.png')))
+})
+
 test('retired compatibility URLs live only in the centralized redirect list', () => {
   for (const path of ['main/getting-started', 'main/scenarios', 'main/scenarios.md', 'main/overview', 'main/get-involved.md']) {
     assert.ok(!existsSync(resolve(content, 'docs', path)), `${path}: retired content must not remain in main`)
@@ -111,7 +139,7 @@ test('retired compatibility URLs live only in the centralized redirect list', ()
   for (const prefix of ['', '/main']) {
     for (const suffix of ['/', '/example-msp.html', '/next-steps.html', '/quick-start.html', '/troubleshooting.html']) {
       const entry = redirects.find(entry => entry.source === `${prefix}/getting-started${suffix}`)
-      assert.equal(entry?.destination, `https://platform-mesh.io/release-0.2/getting-started${suffix}`)
+      assert.equal(entry?.destination, `/docs/v0.2/getting-started${suffix}`)
     }
   }
   for (const prefix of ['', '/main']) {
@@ -121,18 +149,18 @@ test('retired compatibility URLs live only in the centralized redirect list', ()
       ['/scenarios/details.html', '/scenarios/details.html'],
     ]) {
       const entry = redirects.find(entry => entry.source === prefix + source)
-      assert.equal(entry?.destination, 'https://platform-mesh.io/release-0.2' + target)
+      assert.equal(entry?.destination, '/docs/v0.2' + target)
     }
   }
   for (const prefix of ['', '/main']) {
     for (const suffix of ['/', '/account-model.html', '/control-planes.html', '/design-decision.html', '/principles.html']) {
       const entry = redirects.find(entry => entry.source === `${prefix}/overview${suffix}`)
-      assert.equal(entry?.destination, `https://platform-mesh.io/release-0.2/overview${suffix}`)
+      assert.equal(entry?.destination, `/docs/v0.2/overview${suffix}`)
     }
   }
   for (const prefix of ['', '/main']) {
     const entry = redirects.find(entry => entry.source === `${prefix}/get-involved.html`)
-    assert.equal(entry?.destination, 'https://platform-mesh.io/release-0.2/get-involved.html')
+    assert.equal(entry?.destination, '/community/')
   }
   const main = loadNavigation(content).versions.find(version => version.name === 'main')
   assert.ok(!main.pages.some(page => /^\/(getting-started|scenarios|overview)\//.test(page) || ['/scenarios.html', '/get-involved.html'].includes(page)), 'legacy redirects must not become main documentation pages')
