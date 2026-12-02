@@ -79,4 +79,3 @@ kind delete cluster --name platform-mesh
 # Remove certificates (optional)
 mkcert -uninstall
 ```
-

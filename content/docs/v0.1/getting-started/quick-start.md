@@ -213,4 +213,3 @@ The setup script automates the entire bootstrap process:
 
 The Platform Mesh operator manages the actual component deployment by reconciling the `PlatformMesh` custom resource. For detailed information about the bootstrap process and operator API, see:
 - [Platform Mesh Operator](https://github.com/platform-mesh/platform-mesh-operator) - Operator documentation and API reference
-
