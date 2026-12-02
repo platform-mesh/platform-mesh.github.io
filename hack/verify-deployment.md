@@ -18,16 +18,18 @@ Open `http://localhost:4173/` and verify:
 - [ ] No version selector appears on the homepage or Community pages.
 - [ ] `/community/` has one shared sidebar and its links work.
 - [ ] `/docs/` opens `/docs/main/`, which shows a documentation overview, not another marketing homepage.
-- [ ] The docs header selector offers main and v26.10, highlights the current version, and switches matching pages.
+- [ ] The centered Release selector appears above Documentation in the sidebar, not in the header.
+- [ ] It offers main, v26.10, v0.5, v0.4, v0.3, v0.2, and v0.1 in that order, highlights the current release, and switches matching pages.
 - [ ] Missing pages fall back to the selected documentation overview.
 - [ ] The Documentation header link stays inside the selected version when already reading docs.
-- [ ] Every docs sidebar provides links to Tutorials, How-to guides, Concepts, and Reference, followed by the area's groups.
+- [ ] Modern docs sidebars provide links to Tutorials, How-to guides, Concepts, and Reference, followed by the area's groups.
+- [ ] The 0.1 and 0.2 sidebars preserve Getting started, Overview, and Scenarios instead, with working Scenario section links and bootstrap diagrams.
 - [ ] Sidebar labels and ordering match frontmatter and `.sidebar.yaml`.
-- [ ] Local search finds shared content and both documentation versions; results are not version-filtered.
+- [ ] Local search finds shared content and imported documentation versions; results are not version-filtered.
 - [ ] Images, diagrams, and client-side navigation work.
 - [ ] Version-local redirect stubs remain inside `/docs/<version>/`.
 - [ ] Former `/main/...` and `/v26.10/...` URLs redirect to `/docs/...`; their Community URLs redirect to `/community/`.
-- [ ] Pre-0.3 compatibility URLs still redirect to the production 0.2 archive, intentionally leaving the local build.
+- [ ] Pre-0.3 compatibility URLs redirect to the imported `/docs/v0.2/` pages; Get involved redirects to shared Community.
 - [ ] Navigation works at mobile widths.
 
 `npm run test:build` verifies rendered local links and redirects, regular and lean page bundles, required root files, compatibility redirect outputs, and the deployment base. A successful bundler exit alone does not guarantee working client navigation.
@@ -46,7 +48,7 @@ Open `http://localhost:4173/pr-preview/pr-123/` and verify:
 - [ ] The selector is hidden on shared pages and appears under `/docs/<version>/`.
 - [ ] Switching versions stays in the preview and uses only versions included in that build.
 - [ ] Old-layout URL redirects also retain the preview prefix.
-- [ ] Only compatibility redirects explicitly targeting the external 0.2 archive leave the preview.
+- [ ] Compatibility redirects stay in the preview, including Getting started, Overview, Scenarios, and Get involved.
 
 The PR workflow currently builds and verifies this output but does not publish a preview site.
 
@@ -88,6 +90,7 @@ After an authorized push/merge and successful release workflow:
        index.html
        main/
        v26.10/
+       v0.1/ ... v0.5/
      main/                   # Generated old-layout redirect stubs only
      v26.10/                 # Generated old-layout redirect stubs only
      getting-started/        # Centralized 0.2 compatibility redirects
@@ -108,7 +111,7 @@ After an authorized push/merge and successful release workflow:
 5. Confirm old-layout aliases and centralized pre-0.3 redirects work, including query strings and anchors.
 6. Confirm existing `/release-*/` pages, assets, and the `CNAME` domain configuration remain intact.
 7. Confirm `/install.sh`, `/llms.txt`, and `.nojekyll` exist.
-8. Check `/versions.js`: imported versions use `/docs/<version>/` paths, appear once, and suppress duplicate legacy aliases. Unimported legacy releases remain available.
+8. Check `/versions.js`: imported versions use `/docs/<version>/` paths, appear once, and suppress duplicate legacy aliases. All known releases should use imported options, without duplicate `release-*` options.
 9. Confirm an existing legacy site's selector still works through root compatibility aliases.
 
 Cleanup must preserve `release-*`, `pr-preview`, and `versions.js`. The serialized list job retains the `pages-shared-versions` concurrency group used by existing release workflows.

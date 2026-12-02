@@ -13,7 +13,7 @@ content/docs/main/concepts/architecture.md  → /docs/main/concepts/architecture
 content/docs/v26.10/concepts/architecture.md → /docs/v26.10/concepts/architecture.html
 ```
 
-All source versions are maintained on the main branch. VitePress uses filesystem routing without route rewrites. The header contains Documentation and Community; the logo links to the homepage. The version selector appears only within documentation.
+All source versions are maintained on the main branch. VitePress uses filesystem routing without route rewrites. The header contains Documentation and Community; the logo links to the homepage. The labeled Release selector sits above the Documentation heading in the sidebar and appears only within documentation.
 
 Documentation follows the [Diátaxis](https://diataxis.fr) framework:
 
@@ -62,7 +62,7 @@ npm run test:build
 
 No central version registration is necessary. Homepage and Community are outside the copied directory and remain shared. Each documentation version has its own overview and area sidebars.
 
-Version 26.10 has been imported; older imports are pending. Existing `/release-*/` deployments remain available for old bookmarks. Former `/main/...` and `/v26.10/...` URLs redirect to their new documentation or shared Community locations. See [version import notes](docs/version-imports.md).
+All currently published release branches are imported: 26.10, 0.5, 0.4, 0.3, 0.2, and 0.1. The oldest two retain their original Getting started, Overview, and Scenarios organization. Existing `/release-*/` deployments remain available for old bookmarks. Former `/main/...` and `/v26.10/...` URLs redirect to their new documentation or shared Community locations. See [version import notes](docs/version-imports.md).
 
 Search currently uses one combined index covering shared content and all imported documentation versions. The selector does not filter search results.
 

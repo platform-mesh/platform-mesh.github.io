@@ -40,7 +40,7 @@ content/docs/v26.10/concepts/index.md        → /docs/v26.10/concepts/
 
 There are no route rewrites. Adding a Markdown file publishes its page even when it is absent from a sidebar. Do not place private Markdown under `content/`.
 
-The header contains Documentation and Community. The logo links to `/`. From a documentation page, Documentation links to the current version's overview; from shared site pages it links to `/docs/main/`. The version selector appears only under `/docs/<version>/`, never on the homepage or Community pages.
+The header contains Documentation and Community. The logo links to `/`. From a documentation page, Documentation links to the current version's overview; from shared site pages it links to `/docs/main/`. The Release selector is centered at the top of the documentation sidebar, above Documentation. It appears only under `/docs/<version>/`, never on the homepage or Community pages. On mobile, open the sidebar's Menu to select a release.
 
 Only `main` and directories matching `v<number>.<number>` inside `content/docs/` are discovered as documentation versions. Each must have an `index.md` documentation overview. Do not use the marketing `home` layout for that page.
 
@@ -80,6 +80,8 @@ A subdirectory can have its own sidebar; VitePress uses the most specific matchi
   - reference/index.md
 ```
 
+Releases 0.1 and 0.2 keep their original Getting started, Overview, and Scenarios sections rather than the four Diátaxis areas. Their root YAML describes those historical sections; the loader does not impose a modern structure.
+
 Shared Community navigation lives in `content/community/.sidebar.yaml` and is loaded only once. YAML grouping does not change page URLs.
 
 During development, changing sidebar order, navigation titles, or the set of Markdown pages reloads the configuration automatically.
@@ -109,11 +111,11 @@ Release-specific diagrams, screenshots, and examples belong inside each version'
 Pre-0.3 compatibility URLs live in `.vitepress/redirects.yaml`:
 
 ```yaml
-/getting-started/: https://platform-mesh.io/release-0.2/getting-started/
-/getting-started/quick-start.html: https://platform-mesh.io/release-0.2/getting-started/quick-start.html
+/getting-started/: /docs/v0.2/getting-started/
+/getting-started/quick-start.html: /docs/v0.2/getting-started/quick-start.html
 ```
 
-Getting started, Scenarios, Overview, and Get involved are no longer documentation source pages. Their old root and `/main/` URLs point to the existing 0.2 archive. Absolute HTTPS destinations deliberately leave local/preview builds because that archive is not included in them.
+Getting started, Scenarios, and Overview are preserved as genuine documentation in 0.1 and 0.2, but are no longer source areas in 0.3 and later. Their old unversioned root and `/main/` URLs point to the imported `/docs/v0.2/` pages. Get involved points to the shared Community page. These redirects now work entirely inside local and PR-preview builds; none requires the external legacy deployment.
 
 This is a custom integration, not a native VitePress redirect setting. Source paths start with `/` and end in `/` or `.html`. Destinations are HTTPS URLs or absolute site paths; site paths receive the preview base. Directory sources generate `index.html`, also serving explicit index URLs.
 
@@ -216,11 +218,11 @@ Production additionally loads `/versions.js`. The serialized `versions` job scan
 
 The list keeps `name`, `label`, and optional `rootOnly`, adding a `path` field for the documentation root. Old deployed selectors ignore that extra field and follow the old root aliases, which now redirect into `/docs/`. Imported versions suppress duplicate `release-XX.YY` options; the legacy deployment itself remains intact.
 
-Switching versions preserves matching documentation pages and falls back to the target documentation overview when a page is absent. Legacy deployments without built page lists are checked before navigation; releases 0.1 and 0.2 still open their root due to their significantly different structure. Those frozen legacy sites are unchanged until imported.
+Switching versions preserves matching documentation pages and falls back to the target documentation overview when a page is absent. The imported 0.1 and 0.2 page lists allow matching-page switching between those historical versions as well. If a legacy deployment without a built page list is ever offered, its target is checked before navigation. The shared list retains root-only flags on the oldest release options for frozen clients that cannot check missing pages. The current selector overrides those flags with built-in full page data, preserving matching-page switching between imported 0.1 and 0.2.
 
-PR previews use only their own version list and keep ordinary navigation inside their base. Centralized compatibility redirects to the external 0.2 archive remain an intentional exception.
+PR previews use only their own version list and keep site navigation, version switching, and centralized compatibility redirects inside their base.
 
-Version 26.10 is imported; older imports are pending. See [version import notes](../docs/version-imports.md).
+All currently published release branches are imported: 26.10 and 0.1 through 0.5. Existing legacy deployments remain untouched, but duplicate legacy options are hidden in favor of the imports. Source commits and adaptations are recorded in [version import notes](../docs/version-imports.md).
 
 ## Toolchain compatibility
 
