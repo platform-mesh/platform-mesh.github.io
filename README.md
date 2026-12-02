@@ -4,59 +4,67 @@
 
 This repository backs the website of the Platform Mesh project.
 
-Development documentation lives in `content/main/`; the imported 26.10 release lives alongside it in `content/v26.10/`. Future snapshots use `content/vXX.YY/`, all maintained on the main branch. VitePress builds them together, using their filesystem paths as public URLs:
+The homepage and Community are shared. Only documentation is versioned:
 
 ```text
-content/main/concepts/architecture.md
-→ /main/concepts/architecture.html
+content/index.md                            → /
+content/community/index.md                  → /community/
+content/docs/main/concepts/architecture.md  → /docs/main/concepts/architecture.html
+content/docs/v26.10/concepts/architecture.md → /docs/v26.10/concepts/architecture.html
 ```
 
-The documentation follows the [Diátaxis](https://diataxis.fr) framework:
+All source versions are maintained on the main branch. VitePress uses filesystem routing without route rewrites. The header contains Documentation and Community; the logo links to the homepage. The version selector appears only within documentation.
 
-- **Tutorials** (`content/main/tutorials/`) – guided, learning-oriented walkthroughs.
-- **How-to guides** (`content/main/how-to-guides/`) – task-oriented recipes.
-- **Concepts** (`content/main/concepts/`) – architecture and background explanations.
-- **Reference** (`content/main/reference/`) – components and resource reference.
+Documentation follows the [Diátaxis](https://diataxis.fr) framework:
+
+- **Tutorials** – guided, learning-oriented walkthroughs.
+- **How-to guides** – task-oriented recipes.
+- **Concepts** – architecture and background explanations.
+- **Reference** – components and resource reference.
 
 ## Contributing
 
 1. Fork the repository and create a branch for your changes.
-2. Edit the documentation under `content/main/`.
-3. Follow [STYLE.md](STYLE.md). For a page listed in a sidebar, provide a `title` in YAML frontmatter and, optionally, a shorter `navTitle`.
-4. Add or reorder filenames in the area's `.sidebar.yaml` when changing navigation. Named groups can contain filenames or nested groups; article labels still come from frontmatter, not YAML. Do not use URLs.
-5. Use relative links for documentation pages and release-specific assets, including cross-section links.
+2. Edit development documentation under `content/docs/main/`, released documentation under its version directory, or shared site content under `content/`.
+3. Follow [STYLE.md](STYLE.md). A sidebar page must provide a frontmatter `title` or a shorter `navTitle`.
+4. Add or reorder filenames in the area's `.sidebar.yaml`. Named groups can contain filenames or nested groups; article labels come from frontmatter, not YAML.
+5. Use relative documentation and release-specific asset links, including cross-section links.
 6. Test locally:
 
    ```sh
    npm ci
    npm test
    npm run dev
-   # Open http://localhost:5173/main/
+   # Homepage: http://localhost:5173/
+   # Documentation: http://localhost:5173/docs/main/
+   # Community: http://localhost:5173/community/
    ```
 
-   To check the production output:
+   For a production build:
 
    ```sh
    npm run build
    npm run test:build
    npm run preview
-   # Open http://localhost:4173/main/
+   # Open http://localhost:4173/
    ```
 
 7. Commit your changes, push to your fork, and open a pull request against main.
 
-To create a future release snapshot:
+To create a future documentation release:
 
 ```sh
-cp -ar content/main content/v26.11
+cp -ar content/docs/main content/docs/v26.11
 npm test
 npm run build
 npm run test:build
 ```
 
-No central version or sidebar registration is necessary. Version 26.10 has been imported; the older releases are still pending. Existing `/release-*/` deployments remain available for old bookmarks during the transition. See [version import notes](docs/version-imports.md) for source snapshots and adaptations.
+No central version registration is necessary. Homepage and Community are outside the copied directory and remain shared. Each documentation version has its own overview and area sidebars.
 
-The header selector switches between main and imported releases automatically. Local search currently searches all imported versions together; it is not filtered by the selected version.
+Version 26.10 has been imported; older imports are pending. Existing `/release-*/` deployments remain available for old bookmarks. Former `/main/...` and `/v26.10/...` URLs redirect to their new documentation or shared Community locations. See [version import notes](docs/version-imports.md).
+
+Search currently uses one combined index covering shared content and all imported documentation versions. The selector does not filter search results.
 
 ## Navigation, versioning, and deployment
 
@@ -67,7 +75,7 @@ Only `content/` is scanned for published Markdown. Repository-maintenance docume
 
 ## Diagrams
 
-Release-specific diagrams and screenshots live in `content/main/assets/`. Shared branding assets live in `content/public/`.
+Release-specific diagrams and screenshots live inside each documentation version's `assets/` directory. Shared branding assets live in `content/public/`.
 
 Diagrams are made with Excalidraw. The shared drawing is available through this read-only link:
 

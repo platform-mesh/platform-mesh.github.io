@@ -27,7 +27,7 @@ The guide is intentionally short. If a question is not answered here, fall back 
 
 ## Information architecture (Diátaxis)
 
-Every page lives in exactly one Diátaxis quadrant. The four areas under `content/main/` (`tutorials/`, `how-to-guides/`, `concepts/`, `reference/`) reflect this. **Do not mix types on a single page** – cross-reference instead.
+Every page lives in exactly one Diátaxis quadrant. The four areas under `content/docs/main/` (`tutorials/`, `how-to-guides/`, `concepts/`, `reference/`) reflect this. **Do not mix types on a single page** – cross-reference instead.
 
 Each area's `.sidebar.yaml` lists Markdown filenames in navigation order, optionally organized under named groups. Group headings belong in YAML; article labels come from frontmatter. A listed page must have a `title` in YAML frontmatter, or a `navTitle` for a shorter navigation label. Labels belong in page frontmatter, not in the sidebar file.
 
@@ -213,7 +213,7 @@ Release-specific images also use relative paths and live inside the version dire
 
 ## Reference page template
 
-Reference component pages (`content/main/reference/components/*.md`) follow this template. Match the order; omit sections that do not apply.
+Reference component pages (`content/docs/main/reference/components/*.md`) follow this template. Match the order; omit sections that do not apply.
 
 ```markdown
 ---

@@ -7,11 +7,11 @@ This records the source snapshots and mechanical adaptations used when migrating
 - Source: `platform-mesh/platform-mesh.github.io`, branch `release-26.10`.
 - Source commit: `a46166b99bc9b0a407c73325283aa802926169e0` (PR #316).
 - The upstream branch was fetched and the local tracking branch fast-forwarded before importing.
-- Destination: `content/v26.10/`, published under `/v26.10/`.
+- Current destination: `content/docs/v26.10/`, published under `/docs/v26.10/`. The initial import used `content/v26.10/`; old `/v26.10/...` URLs now redirect to the new layout.
 
 ### Imported content
 
-- The original homepage and the Tutorials, How-to guides, Concepts, Reference, and Community areas.
+- The Tutorials, How-to guides, Concepts, and Reference areas. The initial import also included the original homepage and Community, but a subsequent site-wide refactoring made them version-independent. The current version root is a documentation overview; the shared homepage and Community use the current site content.
 - All diagrams and screenshots from the release's `public/diagrams/` and `public/img/`, stored under `assets/` inside the version directory.
 - Original page filenames and bodies, including 26.10-specific content such as `concepts/why-platform-mesh.md`. The import is not a copy of main.
 
@@ -31,6 +31,6 @@ This records the source snapshots and mechanical adaptations used when migrating
 
 ### Compatibility and search
 
-The existing `/release-26.10/` deployment remains untouched and continues serving old bookmarks. Once the new version is available, the main site's selector and shared version-list generator prefer `v26.10` over the duplicate legacy `release-26.10` option. Other unimported releases remain selectable through their legacy deployments.
+The existing `/release-26.10/` deployment remains untouched and continues serving old bookmarks. Once the new version is available, the site's selector and shared version-list generator prefer `v26.10` at `/docs/v26.10/` over the duplicate legacy `release-26.10` option. Other unimported releases remain selectable through their legacy deployments.
 
-Local search retains the current combined index: results can come from either main or v26.10. Selecting a documentation version does not filter search results. Release-scoped search remains a separate enhancement.
+Local search retains the current combined index: results can come from shared site content, main documentation, or v26.10 documentation. Selecting a documentation version does not filter search results. Release-scoped search remains a separate enhancement.

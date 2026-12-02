@@ -1,55 +1,62 @@
 # Documentation and deployment guide
 
-## Directory-based versions
+## Shared site and versioned documentation
 
-All new documentation versions live on the main branch:
+The homepage and Community are version-independent. Documentation versions live under `content/docs/`:
 
 ```text
 content/
-  index.md
-  main/
+  index.md                  # Shared marketing homepage
+  community/
+    .sidebar.yaml
     index.md
-    concepts/
-      .sidebar.yaml
-      architecture.md
-    assets/
-      diagrams/
-      img/
-  v26.10/                   # Imported release snapshot
+    chat.md
     ...
+  docs/
+    index.md                # Redirect to main documentation
+    main/
+      index.md              # Documentation overview, not another homepage
+      .sidebar.yaml         # Documentation-area navigation
+      concepts/
+        .sidebar.yaml
+        architecture.md
+      assets/
+        diagrams/
+        img/
+      ...
+    v26.10/
+      ...
   public/                   # Shared branding assets
 ```
 
 VitePress uses `content/` as its source root. Public page paths follow the filesystem, with `.md` converted to `.html` and `index.md` accessible through its directory URL:
 
 ```text
-content/main/concepts/architecture.md → /main/concepts/architecture.html
-content/main/concepts/index.md        → /main/concepts/
-content/v26.11/concepts/index.md       → /v26.11/concepts/
+content/index.md                            → /
+content/community/index.md                  → /community/
+content/docs/main/concepts/architecture.md  → /docs/main/concepts/architecture.html
+content/docs/v26.10/concepts/index.md        → /docs/v26.10/concepts/
 ```
 
-There are no route rewrites. Adding a Markdown file publishes its page even when it is not listed in a sidebar. The root page redirects to `/main/`.
+There are no route rewrites. Adding a Markdown file publishes its page even when it is absent from a sidebar. Do not place private Markdown under `content/`.
 
-Only `main` and directories matching `v<number>.<number>` are discovered as documentation versions. Each version must have an `index.md`. Do not place private Markdown under `content/`, since VitePress publishes Markdown throughout that source tree.
+The header contains Documentation and Community. The logo links to `/`. From a documentation page, Documentation links to the current version's overview; from shared site pages it links to `/docs/main/`. The version selector appears only under `/docs/<version>/`, never on the homepage or Community pages.
+
+Only `main` and directories matching `v<number>.<number>` inside `content/docs/` are discovered as documentation versions. Each must have an `index.md` documentation overview. Do not use the marketing `home` layout for that page.
 
 ## Sidebar configuration
 
-Each documentation area maintains its own `.sidebar.yaml`, containing an ordered list of Markdown filenames and optional named groups:
+Each documentation area maintains an ordered `.sidebar.yaml` with filenames and optional named groups:
 
 ```yaml
-- index.md
 - Foundations:
-    - architecture.md
-    - Personas:
-        - personas/index.md
-        - personas/platform-owner.md
+  - architecture.md
+  - Personas:
+    - personas/index.md
+    - personas/platform-owner.md
 ```
 
-Group headings belong in YAML; article labels do not. Each group is a single heading mapped to a non-empty list of filenames or nested groups. Groups are expanded by default. Nesting is limited to six levels, counting both groups and pages, to match VitePress's theme limit.
-
-Paths are relative to the sidebar file, even inside nested groups. They must stay inside its area. Article entries remain plain filenames, never labels, URLs, or VitePress configuration objects. Duplicates are rejected across the entire sidebar, including different groups.
-
-A listed page must provide its label through frontmatter:
+Article labels come from frontmatter, not YAML:
 
 ```yaml
 ---
@@ -58,15 +65,28 @@ navTitle: Architecture
 ---
 ```
 
-`navTitle` is optional. When absent, the sidebar uses `title`. Headings and filenames are not fallback labels. Missing files, duplicate entries, malformed YAML, and missing titles fail validation.
+`navTitle` is optional and falls back to `title`. Headings and filenames are not fallback labels. Each group maps a single non-empty heading to a non-empty list. Groups are expanded by default; nesting is limited to six levels, counting groups and pages, to match VitePress.
 
-Unlisted pages remain published and linkable. A subdirectory can have its own `.sidebar.yaml`; VitePress uses the most specific matching area for its pages. YAML grouping is independent of the filesystem hierarchy and does not change page URLs.
+Paths are relative to the sidebar file, even inside groups. They must stay inside its area. Missing files, duplicate entries across groups, malformed YAML, and missing titles fail validation. Unlisted pages remain published and linkable.
 
-During development, changes to sidebar ordering, navigation titles, or the set of Markdown pages reload VitePress's configuration automatically.
+A subdirectory can have its own sidebar; VitePress uses the most specific matching area. The version-root `.sidebar.yaml` is special: its navigation is also prepended to each area sidebar, keeping Tutorials, How-to guides, Concepts, and Reference reachable without putting them in the global header. Its filenames and page frontmatter control the labels and order:
+
+```yaml
+- Documentation:
+  - index.md
+  - tutorials/index.md
+  - how-to-guides/index.md
+  - concepts/index.md
+  - reference/index.md
+```
+
+Shared Community navigation lives in `content/community/.sidebar.yaml` and is loaded only once. YAML grouping does not change page URLs.
+
+During development, changing sidebar order, navigation titles, or the set of Markdown pages reloads the configuration automatically.
 
 ## Portable links and assets
 
-Use relative documentation links, including cross-section links:
+Documentation links and release-specific assets use paths relative to their Markdown file:
 
 ```md
 [Architecture](./architecture.md)
@@ -74,55 +94,62 @@ Use relative documentation links, including cross-section links:
 ![Architecture diagram](../assets/diagrams/high-level-arch-lgt.svg)
 ```
 
-These paths are relative to the Markdown file. Avoid `/concepts/...`, `/main/...`, or hardcoded release prefixes inside documentation content.
+Keep version-specific links inside their documentation version. A reference to shared Community can leave the version tree, for example `../../../community/` from a tutorial page. Shared Community pages link to development documentation through relative paths such as `../docs/main/tutorials/`.
 
-Homepage actions must also use relative links:
+The shared homepage's actions link to `./docs/main/tutorials/` and `./docs/main/concepts/`. Do not copy the homepage into a release directory.
 
-```yaml
-hero:
-  actions:
-    - theme: brand
-      text: Tutorials
-      link: ./tutorials/
-```
+Release-specific diagrams, screenshots, and examples belong inside each version's `assets/` directory. VitePress may hash emitted asset filenames; the 1:1 URL convention applies to documentation pages, not generated bundles or images.
 
-Release-specific diagrams, screenshots, and examples belong inside the version directory. VitePress handles referenced assets through its normal asset pipeline; emitted asset names can be hashed. The 1:1 path convention concerns documentation pages, not generated JavaScript or image bundles.
+`content/public/` contains deliberately shared assets such as logos and the favicon. Theme components must use `withBase()` when referencing them so preview prefixes work.
 
-`content/public/` contains deliberately shared assets, such as logos and the favicon. Updating a shared asset affects every version. Referencing shared assets from theme components requires `withBase()` so PR-preview prefixes are respected.
+## Redirects and old URLs
 
 ### Centralized legacy redirects
 
-Site-wide compatibility URLs are listed in `.vitepress/redirects.yaml`, outside the versioned content:
+Pre-0.3 compatibility URLs live in `.vitepress/redirects.yaml`:
 
 ```yaml
 /getting-started/: https://platform-mesh.io/release-0.2/getting-started/
 /getting-started/quick-start.html: https://platform-mesh.io/release-0.2/getting-started/quick-start.html
 ```
 
-This is a custom build integration, not a native VitePress redirect setting. Source paths must start with `/` and end in `/` or `.html`. Destinations can be HTTPS URLs or absolute paths within this site. Directory paths generate `index.html`; the same output serves explicit `index.html` requests. GitHub Pages handles its usual directory and extensionless aliases.
+Getting started, Scenarios, Overview, and Get involved are no longer documentation source pages. Their old root and `/main/` URLs point to the existing 0.2 archive. Absolute HTTPS destinations deliberately leave local/preview builds because that archive is not included in them.
 
-The development server serves HTTP 302 redirects and reads YAML changes immediately. Static builds generate small, standalone HTML files with a JavaScript `location.replace`, meta refresh, and visible fallback link. JavaScript preserves query strings and anchors unless the destination specifies its own. GitHub Pages cannot configure real HTTP 301/302 responses for these routes.
+This is a custom integration, not a native VitePress redirect setting. Source paths start with `/` and end in `/` or `.html`. Destinations are HTTPS URLs or absolute site paths; site paths receive the preview base. Directory sources generate `index.html`, also serving explicit index URLs.
 
-Site-relative destinations receive the preview base. Absolute HTTPS destinations do not: the 0.2 archive is an existing production deployment, not part of local or PR builds. Both `/getting-started/...` and `/main/getting-started/...` point to `/release-0.2/getting-started/...`. Update this one file if that archive is moved to a new version prefix later.
+The development server serves HTTP 302 redirects and reads YAML changes immediately. Static builds generate standalone HTML with JavaScript `location.replace`, meta refresh, and a visible fallback link. JavaScript preserves query strings and anchors unless the destination specifies its own. GitHub Pages cannot configure real HTTP 301/302 responses for these routes.
 
-Redirect generation fails rather than overwriting a built page. These compatibility files are not Markdown pages, sidebar entries, or search-index content. Do not copy them into each release. The obsolete `content/main/getting-started/`, `content/main/scenarios/`, and `content/main/overview/` directories, along with `content/main/scenarios.md`, have been removed. Scenarios URLs (`/scenarios.html`, `/scenarios/`, and `/scenarios/details.html`) and all former Overview pages redirect to their 0.2 archive pages as well, with or without the `/main` prefix. This includes Overview's `principles.html` and `design-decision.html`, which had already disappeared from main. The former `content/main/get-involved.md` is also removed; `/get-involved.html` and `/main/get-involved.html` redirect to the 0.2 archive page.
+### Compatibility with the former all-versioned layout
+
+`hack/site-redirects.mjs` derives compatibility redirects from the discovered versions and shared Community pages:
+
+```text
+/main/concepts/architecture.html   → /docs/main/concepts/architecture.html
+/v26.10/tutorials/                 → /docs/v26.10/tutorials/
+/main/community/                  → /community/
+/v26.10/community/talks.html       → /community/talks.html
+```
+
+Former version roots such as `/main/` lead to the corresponding documentation overview. These are compatibility stubs only; canonical URLs still map directly to source files. They are not Markdown pages or search results. The same redirect machinery serves them in development and builds them for production.
+
+Both kinds of compatibility redirects fail rather than overwrite a real built page. Existing `/release-*/` deployments are preserved, not redirected by this layout change.
 
 ### Version-local redirect stubs
 
-A page can redirect to another page using our custom relative `redirect` field:
+For renamed pages within a documentation version, retain a small Markdown stub:
 
 ```md
 ---
 title: Old installation guide
-redirect: ../how-to-guides/install-platform-mesh.md
+redirect: ./install-platform-mesh.md
 ---
 
-Continue to [Install Platform Mesh](../how-to-guides/install-platform-mesh.md).
+Continue to [Install Platform Mesh](./install-platform-mesh.md).
 ```
 
-The build generates a meta-refresh URL inside the current version and deployment base. Redirects cannot escape their version or point at absolute/external URLs. The site-root entry point is the exception: it redirects from `content/index.md` to `./main/`.
+The build resolves the redirect within `/docs/<version>/` and the deployment base. Version-local redirects cannot escape their version or point at absolute/external URLs. `content/docs/index.md` is outside a version and redirects to `./main/`.
 
-Keep visible fallback links in redirect stubs. Redirect pages and pages with `search: false` are excluded from local search.
+Keep fallback links in redirect stubs. Redirect pages and pages with `search: false` are excluded from local search.
 
 ## Local development and builds
 
@@ -134,9 +161,9 @@ npm test
 npm run dev
 ```
 
-Open `http://localhost:5173/main/`. All local version directories are available through the same server.
+Open `http://localhost:5173/`, `/community/`, `/docs/main/`, or `/docs/v26.10/`. All versions share one server.
 
-For a production build:
+For production output:
 
 ```sh
 npm run build
@@ -144,13 +171,9 @@ npm run test:build
 npm run preview
 ```
 
-Open `http://localhost:4173/main/`. Output is written to `.vitepress/dist/`. The build also includes `versions.js`, `install.sh`, and `llms.txt`, so standalone previews do not depend on deployment jobs.
+Output is written to `.vitepress/dist/`, including `versions.js`, `install.sh`, `llms.txt`, and `.nojekyll`. The build verifier checks local links, redirects, deployment prefixes, regular and lean page bundles, compatibility outputs, and required root files.
 
-`npm run test:build` checks rendered local links, redirects, deployment prefixes, regular and lean page bundles, and required root files. It also checks that repository-maintenance pages are not published.
-
-### Preview deployment prefixes
-
-Only PR previews use a build base prefix. Production and ordinary local development use `/`.
+Only PR previews use a deployment prefix:
 
 ```sh
 PAGES_BASE=pr-preview/pr-123 npm run build
@@ -158,70 +181,50 @@ PAGES_BASE=pr-preview/pr-123 npm run test:build
 PAGES_BASE=pr-preview/pr-123 npm run preview
 ```
 
-Open `http://localhost:4173/pr-preview/pr-123/main/`. `DOCS_VERSION` is no longer used by the main branch's build.
-
-The current PR workflow builds and verifies this preview-prefixed output. It does not publish a preview or post a preview link; adding publication is a separate task.
+Open `http://localhost:4173/pr-preview/pr-123/` or its `/docs/main/` path. `DOCS_VERSION` is not used. The PR workflow builds and verifies preview output but does not publish it or post a preview link.
 
 ## Creating and maintaining releases
 
-After choosing a version name that does not already exist:
+Choose a name that does not exist, then copy only the documentation tree:
 
 ```sh
-cp -ar content/main content/v26.11
+cp -ar content/docs/main content/docs/v26.11
 npm test
 npm run build
 npm run test:build
 ```
 
-The copied directory contains its content, navigation metadata, redirect stubs, and release-specific assets. No central version-list edit or new source branch is required.
+The copy includes its overview, sidebar metadata, redirect stubs, and release-specific assets, not the marketing homepage or Community. No central version registration is needed. Edit the new overview's title/introduction if desired.
 
-Edit `content/main/` for development documentation, or the appropriate `content/vXX.YY/` directory for a released version. A fix affecting several versions must be applied to each relevant directory.
+Edit `content/docs/main/` for development or the relevant released directory for a released version. Apply multi-version fixes to each relevant directory. Copying freezes content and navigation, not the shared theme and toolchain. Broken old content can block the combined build.
 
-Copying freezes content and navigation, not the rendering toolchain. All versions share the current VitePress configuration, theme, and dependencies. A combined build processes all versions; broken old content can block publication.
-
-### Search policy
-
-Local search retains the current combined index for the 26.10 import. Results include both main and v26.10 documentation. The version selector does not filter search results; release-scoped search remains a separate enhancement.
+Search currently uses one combined index for shared content and all imported docs versions. Selecting a version does not filter results. Release-scoped search remains a separate enhancement.
 
 ## GitHub Pages deployment
 
-`.github/workflows/release.yml` builds on pushes to main and supports manual dispatch on main. It publishes the combined `.vitepress/dist/` output at the root of the `gh-pages` branch.
+`.github/workflows/release.yml` builds on pushes to main and manual dispatch on main, then publishes `.vitepress/dist/` at the root of `gh-pages`. GitHub Pages should deploy that branch at `/ (root)` using the existing publishing app token and github-pages environment.
 
-The deployment action cleans obsolete combined-site files but preserves:
+Cleanup preserves existing `release-*` deployments, PR previews, and `/versions.js` until its serialized regeneration. The pinned deployment action also preserves `CNAME` and `.nojekyll` when absent from source. A local rsync test covers preservation and removal of obsolete combined-site files.
 
-- Existing `release-*` deployment directories.
-- PR preview directories.
-- The shared root-level `versions.js` until the serialized version-list job replaces it.
-
-The pinned deployment action also preserves existing `CNAME` and `.nojekyll` files when they are absent from the build output. The local deployment test verifies these defaults together with nested release and preview preservation using rsync.
-
-The build writes `.nojekyll` to disable GitHub Pages' Jekyll processing. This prevents leftover Markdown from becoming a second, unstyled documentation site. Root-level compatibility pages such as `/getting-started/` come from the centralized redirect list, not Markdown.
-
-`content/index.md` is the sole source of the root entry page. `install.sh` and `llms.txt` are copied into the build output rather than published through a separate root-file deployment.
-
-GitHub Pages should be configured to deploy from the `gh-pages` branch at `/ (root)`. The publishing workflow uses the existing platform-mesh-publisher GitHub App token and github-pages environment.
+The build emits `.nojekyll` to prevent leftover Markdown becoming an unstyled second site. `content/index.md` is the sole root homepage source. Root scripts are copied into the same build rather than deployed separately.
 
 ### Shared version list and legacy deployments
 
-The main build embeds its discovered version directories and page lists into theme data. Its version selector therefore works in standalone builds and PR previews.
+The theme embeds local version names, documentation root paths, and page lists. Standalone builds and PR previews do not depend on production's shared version list.
 
-Production additionally loads `/versions.js`. This keeps the existing `window.PLATFORM_MESH_VERSIONS` format used by deployed release sites. A serialized `versions` job discovers built documentation directories on `gh-pages`, including `main`, new `vXX.YY` directories, and legacy `release-*` directories.
+Production additionally loads `/versions.js`. The serialized `versions` job scans `/docs/main/`, `/docs/vXX.YY/`, and root-level legacy deployments on `gh-pages`. It uses the existing `pages-shared-versions` concurrency group and reads deployments after acquiring the lock. Main's site sync does not replace the shared list with its local-only list.
 
-The shared job uses the existing `pages-shared-versions` concurrency group, also used by legacy release workflows. It reads `gh-pages` after acquiring that lock. Main's site deployment does not overwrite the shared list with its local-only build list.
+The list keeps `name`, `label`, and optional `rootOnly`, adding a `path` field for the documentation root. Old deployed selectors ignore that extra field and follow the old root aliases, which now redirect into `/docs/`. Imported versions suppress duplicate `release-XX.YY` options; the legacy deployment itself remains intact.
 
-Version switching preserves a page when available. Built-in page lists allow immediate fallback to the target version homepage for missing pages. For legacy deployments, the selector checks the target URL before navigating; releases 0.1 and 0.2 always open their homepage because their structure differs significantly.
+Switching versions preserves matching documentation pages and falls back to the target documentation overview when a page is absent. Legacy deployments without built page lists are checked before navigation; releases 0.1 and 0.2 still open their root due to their significantly different structure. Those frozen legacy sites are unchanged until imported.
 
-PR previews do not load production's shared list, so switching versions stays inside the preview base.
+PR previews use only their own version list and keep ordinary navigation inside their base. Centralized compatibility redirects to the external 0.2 archive remain an intentional exception.
 
-The version list prefers a new `vXX.YY` directory over its matching legacy `release-XX.YY` alias, preventing duplicate labels during the transition. The client also handles stale shared lists this way. Legacy deployments are not deleted or redirected by this preference.
-
-Version 26.10 has been imported from its refreshed upstream branch; see [version import notes](../docs/version-imports.md) for the source commit and adaptations. Other release imports are pending. Existing release source contents and workflows are not modified; their `/release-*/` sites remain available for old bookmarks.
+Version 26.10 is imported; older imports are pending. See [version import notes](../docs/version-imports.md).
 
 ## Toolchain compatibility
 
-VitePress 1.6.4 requires Rollup-style page-bundle generation. The former Vite 8 override silently omitted lean page bundles despite reporting successful builds. The main branch now uses the patched Vite 6.4.6 override, verified with production builds and browser navigation.
-
-Keep `npm run test:build` in CI when updating dependencies. A successful bundler exit alone is not sufficient evidence that VitePress's client router works.
+VitePress 1.6.4 uses Rollup-style page-bundle generation. The former Vite 8 override omitted lean bundles despite reporting success. The current patched Vite 6.4.6 override is verified with builds and browser navigation. Keep `npm run test:build` in CI when updating dependencies.
 
 ## Related
 

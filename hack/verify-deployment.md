@@ -12,23 +12,27 @@ npm run preview
 
 Open `http://localhost:4173/` and verify:
 
-- [ ] The root redirects to `/main/`.
-- [ ] The header version selector offers main and v26.10.
-- [ ] Switching versions preserves matching pages and falls back to the target homepage for missing pages.
-- [ ] Top navigation links stay inside the selected version.
-- [ ] Sidebar labels match page `navTitle` or `title` frontmatter.
-- [ ] Sidebar ordering matches the area's `.sidebar.yaml`.
-- [ ] Pages absent from the sidebar remain accessible through their direct URLs.
-- [ ] Clicking several documentation links works without a full page reload.
-- [ ] Local search finds relevant documentation from both main and v26.10. Search is combined, not filtered by the selector.
-- [ ] Images and diagrams render.
-- [ ] Version-local documentation redirect stubs reach their new locations.
-- [ ] Legacy Getting started, Scenarios, and Overview URLs redirect to the corresponding production 0.2 archive pages, both at the root and under `/main/`. This deliberately leaves the local site because the archive is not included in local builds.
-- [ ] Navigation also works at mobile viewport widths.
+- [ ] The shared homepage renders at `/` without redirecting.
+- [ ] The logo links to `/` from every area.
+- [ ] The header menu contains only Documentation and Community, in addition to the existing GitHub link.
+- [ ] No version selector appears on the homepage or Community pages.
+- [ ] `/community/` has one shared sidebar and its links work.
+- [ ] `/docs/` opens `/docs/main/`, which shows a documentation overview, not another marketing homepage.
+- [ ] The docs header selector offers main and v26.10, highlights the current version, and switches matching pages.
+- [ ] Missing pages fall back to the selected documentation overview.
+- [ ] The Documentation header link stays inside the selected version when already reading docs.
+- [ ] Every docs sidebar provides links to Tutorials, How-to guides, Concepts, and Reference, followed by the area's groups.
+- [ ] Sidebar labels and ordering match frontmatter and `.sidebar.yaml`.
+- [ ] Local search finds shared content and both documentation versions; results are not version-filtered.
+- [ ] Images, diagrams, and client-side navigation work.
+- [ ] Version-local redirect stubs remain inside `/docs/<version>/`.
+- [ ] Former `/main/...` and `/v26.10/...` URLs redirect to `/docs/...`; their Community URLs redirect to `/community/`.
+- [ ] Pre-0.3 compatibility URLs still redirect to the production 0.2 archive, intentionally leaving the local build.
+- [ ] Navigation works at mobile widths.
 
-`npm run test:build` checks local rendered links and redirects, regular and lean page bundles, required root files, and the deployment base. Missing lean bundles can break client navigation even when a build reports success.
+`npm run test:build` verifies rendered local links and redirects, regular and lean page bundles, required root files, compatibility redirect outputs, and the deployment base. A successful bundler exit alone does not guarantee working client navigation.
 
-## Verify preview-prefixed builds
+## Preview-prefixed builds
 
 ```sh
 PAGES_BASE=pr-preview/pr-123 npm run build
@@ -36,20 +40,22 @@ PAGES_BASE=pr-preview/pr-123 npm run test:build
 PAGES_BASE=pr-preview/pr-123 npm run preview
 ```
 
-Open `http://localhost:4173/pr-preview/pr-123/main/` and verify:
+Open `http://localhost:4173/pr-preview/pr-123/` and verify:
 
-- [ ] Navigation, redirects, logos, diagrams, and screenshots retain the preview prefix.
-- [ ] The version selector uses only versions included in the preview build.
-- [ ] Ordinary documentation navigation stays in the preview. Centralized compatibility redirects deliberately go to the production 0.2 archive.
+- [ ] Homepage, logo, Community, docs navigation, assets, and redirects retain the preview prefix.
+- [ ] The selector is hidden on shared pages and appears under `/docs/<version>/`.
+- [ ] Switching versions stays in the preview and uses only versions included in that build.
+- [ ] Old-layout URL redirects also retain the preview prefix.
+- [ ] Only compatibility redirects explicitly targeting the external 0.2 archive leave the preview.
 
-The PR workflow currently builds and verifies preview-prefixed output; it does not publish a preview site.
+The PR workflow currently builds and verifies this output but does not publish a preview site.
 
-## Verify copying a release directory
+## Copying a documentation release
 
-Use a disposable clone or isolated test directory, not a committed pretend release:
+Use a disposable clone or isolated test directory:
 
 ```sh
-cp -ar content/main content/v99.99
+cp -ar content/docs/main content/docs/v99.99
 npm test
 npm run build
 npm run test:build
@@ -58,80 +64,76 @@ npm run preview
 
 Verify:
 
-- [ ] `/v99.99/` exists without central configuration changes.
-- [ ] Its sidebar labels and order match main's copied metadata.
-- [ ] Top navigation remains inside `/v99.99/`.
-- [ ] Relative cross-section links and assets resolve within the copied release.
-- [ ] Copied redirect stubs remain inside `/v99.99/`.
-- [ ] Switching between main and v99.99 preserves matching pages.
-- [ ] A page absent from the target release falls back to that release's homepage.
-- [ ] The same behavior works inside a preview base.
+- [ ] `/docs/v99.99/` exists without central registration.
+- [ ] Its overview, sidebar labels/groups, section links, images, and redirects work.
+- [ ] The homepage and Community are not copied or versioned.
+- [ ] Matching-page switching and missing-page fallback work in production and preview bases.
+- [ ] The global logo still links to the shared homepage.
 
-Remove the temporary directory after testing. Local search remains combined across included versions; release-scoped search is a separate enhancement.
+Remove the temporary directory after testing. Search remains combined across shared content and included versions.
 
-## Verify GitHub Pages after deployment
+## GitHub Pages after deployment
 
-No production publication is required for local development. After an authorized push/merge and successful release workflow:
+After an authorized push/merge and successful release workflow:
 
-1. Confirm both the build and shared-version-list jobs succeeded.
-2. Inspect the `gh-pages` branch or fetch it into a separate clone.
+1. Confirm the build and shared-version-list jobs succeeded.
+2. Inspect `gh-pages` or fetch it into a separate clone.
 3. Check the expected deployment structure:
 
    ```text
    gh-pages/
-     index.html
-     versions.js
-     .nojekyll
-     getting-started/        # Generated compatibility redirects, no Markdown
+     index.html              # Shared homepage
+     community/
+     docs/
+       index.html
+       main/
+       v26.10/
+     main/                   # Generated old-layout redirect stubs only
+     v26.10/                 # Generated old-layout redirect stubs only
+     getting-started/        # Centralized 0.2 compatibility redirects
      scenarios.html
      scenarios/
      overview/
+     get-involved.html
+     versions.js
+     .nojekyll
      install.sh
      llms.txt
      assets/
-     main/
-       index.html
-       concepts/
-         architecture.html
-     release-*/             # Existing deployments preserved
-     pr-preview/            # Existing previews preserved
+     release-*/              # Existing legacy deployments preserved
+     pr-preview/             # Existing previews preserved
    ```
 
-4. Confirm the root page redirects to `/main/`.
-5. Open main documentation and exercise desktop/mobile navigation, sidebars, search, images, and redirects.
-6. Confirm existing `/release-*/` pages and their assets still load. Check Getting started, Scenarios, and Overview URLs at both the root and `/main/` redirect to their corresponding `/release-0.2/` pages. Confirm `.nojekyll` exists and stale root-level Markdown is no longer rendered by Jekyll.
-7. Confirm `/install.sh` and `/llms.txt` remain available and the existing `CNAME` custom-domain configuration is preserved.
-8. Inspect `/versions.js`: it must include main and all published release directories with `index.html`, without PR previews or unpublished directories.
-9. Confirm main's selector offers v26.10 only once, prefers `/v26.10/` over `/release-26.10/`, and still offers unimported legacy releases.
-10. Confirm an existing legacy release's selector still understands the shared version-list format.
+4. Exercise shared pages, docs, selector visibility/switching, search, images, sidebar groups, and mobile navigation.
+5. Confirm old-layout aliases and centralized pre-0.3 redirects work, including query strings and anchors.
+6. Confirm existing `/release-*/` pages, assets, and the `CNAME` domain configuration remain intact.
+7. Confirm `/install.sh`, `/llms.txt`, and `.nojekyll` exist.
+8. Check `/versions.js`: imported versions use `/docs/<version>/` paths, appear once, and suppress duplicate legacy aliases. Unimported legacy releases remain available.
+9. Confirm an existing legacy site's selector still works through root compatibility aliases.
 
-The deployment action must preserve `release-*`, `pr-preview`, and `versions.js` during its cleanup. The serialized shared-list job uses `pages-shared-versions`, retaining compatibility with existing release workflows.
+Cleanup must preserve `release-*`, `pr-preview`, and `versions.js`. The serialized list job retains the `pages-shared-versions` concurrency group used by existing release workflows.
 
 ## Troubleshooting
 
-### A sidebar page fails validation
+### Sidebar validation fails
 
-Check that `.sidebar.yaml` is a YAML list of relative Markdown filenames or named groups. Each group must map one non-empty heading to a non-empty list. Nesting must stay within six levels. Each listed file must exist inside the sidebar area, appear only once across all groups, and provide a non-empty `navTitle` or `title` in frontmatter.
+Check for a YAML list of relative Markdown filenames or named groups. Each group maps one non-empty heading to a non-empty list. Nesting stays within six levels. Every listed file exists inside its sidebar area, appears only once across groups, and provides a non-empty `navTitle` or `title`.
 
-### A copied version links to main or the site root
+### A copied version links to main or the site root unexpectedly
 
-Look for absolute documentation links or hardcoded version prefixes in the copied Markdown, homepage actions, or redirect metadata. Use relative paths instead.
+Use relative paths within its docs directory. Shared Community links intentionally leave the version, while homepage calls to action and shared Community's documentation links intentionally use main.
 
 ### Images fail only in previews
 
-Release-specific images should be relative references inside the release directory. Shared assets referenced from theme components need `withBase()`.
+Release-specific assets use relative references. Shared assets in theme components require `withBase()`.
 
-### Navigation fails after a dependency update
+### Navigation breaks after a dependency update
 
-Run `npm run test:build` and check that both `.js` and `.lean.js` bundles exist for every page in `hashmap.json`. The former Vite 8 override dropped lean bundles without failing the build.
+Check `.js` and `.lean.js` bundles for every entry in `hashmap.json` using `npm run test:build`. The former Vite 8 override dropped lean bundles without failing the build.
 
-### Legacy versions disappear from the dropdown
+### Legacy versions disappear or appear twice
 
-Inspect the shared-list workflow job and `/versions.js`. Main's standalone build knows only its source directories; legacy deployments are added by the serialized job after reading `gh-pages`.
-
-### A removed source directory still appears as a release
-
-The selector's production list describes deployed directories, not Git branches. Legacy deployment directories are deliberately preserved during this migration. Removing or redirecting them is a separate, explicit migration task.
+Inspect the shared-list job and `/versions.js`. Imported versions are discovered under `docs/`, while unimported legacy versions remain at the deployment root. Imported names take precedence over their `release-*` aliases. Removing old deployment directories is a separate, explicit task.
 
 ## Related
 
