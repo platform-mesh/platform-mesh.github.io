@@ -84,6 +84,25 @@ test('26.10 keeps its historical content and grouped navigation separate from ma
   }
 })
 
+test('0.3 through 0.5 retain their historical installation instructions and available areas', () => {
+  const navigation = loadNavigation(content)
+  for (const [version, command] of [
+    ['0.3', 'git checkout 0.3.0'],
+    ['0.4', 'git clone --branch 0.4.0'],
+    ['0.5', 'git clone --branch 0.5.2'],
+  ]) {
+    const release = navigation.versions.find(release => release.name === `v${version}`)
+    assert.equal(release?.path, `/docs/v${version}/`)
+    const source = readFileSync(resolve(content, 'docs', `v${version}`, 'how-to-guides/set-up-platform-mesh-locally.md'), 'utf8')
+    assert.ok(source.includes(command), `${version}: must retain its own installation commands`)
+    assert.ok(!release.pages.includes('/how-to-guides/install-platform-mesh.html'))
+    assert.ok(!release.pages.some(page => /^\/(getting-started|overview|scenarios)\//.test(page)))
+  }
+  assert.ok(!existsSync(resolve(content, 'docs/v0.3/tutorials/code-based-provider-quick-start.md')))
+  assert.ok(!existsSync(resolve(content, 'docs/v0.4/how-to-guides/install-air-gapped.md')))
+  assert.ok(existsSync(resolve(content, 'docs/v0.5/how-to-guides/install-air-gapped.md')))
+})
+
 test('retired compatibility URLs live only in the centralized redirect list', () => {
   for (const path of ['main/getting-started', 'main/scenarios', 'main/scenarios.md', 'main/overview', 'main/get-involved.md']) {
     assert.ok(!existsSync(resolve(content, 'docs', path)), `${path}: retired content must not remain in main`)

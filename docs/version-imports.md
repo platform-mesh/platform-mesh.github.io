@@ -33,4 +33,32 @@ This records the source snapshots and mechanical adaptations used when migrating
 
 The existing `/release-26.10/` deployment remains untouched and continues serving old bookmarks. Once the new version is available, the site's selector and shared version-list generator prefer `v26.10` at `/docs/v26.10/` over the duplicate legacy `release-26.10` option. Other unimported releases remain selectable through their legacy deployments.
 
-Local search retains the current combined index: results can come from shared site content, main documentation, or v26.10 documentation. Selecting a documentation version does not filter search results. Release-scoped search remains a separate enhancement.
+Local search retains the current combined index: results can come from shared site content and every imported documentation version. Selecting a documentation version does not filter search results. Release-scoped search remains a separate enhancement.
+
+## v0.3, v0.4, and v0.5
+
+All three upstream branches were fetched and their local tracking branches fast-forwarded before importing.
+
+| Version | Source branch | Source commit | Destination | Documentation pages |
+| --- | --- | --- | --- | --- |
+| 0.3 | `release-0.3` | `880711e9a930c450b7239e805bc61ff86e7e46bb` | `content/docs/v0.3/` | 67 |
+| 0.4 | `release-0.4` | `3e3049532ea2c1e9b189792031ac9a6eb5017b9a` | `content/docs/v0.4/` | 77 |
+| 0.5 | `release-0.5` | `5b2825a298dcf4b745f6c601328f78dce5bffe9c` | `content/docs/v0.5/` | 81 |
+
+### Content and navigation
+
+- Imported each branch's Tutorials, How-to guides, Concepts, and Reference content, not a copy of main or 26.10.
+- Rebuilt grouped area sidebars from that branch's configuration, with article labels in frontmatter and section links in the version-root sidebar.
+- Preserved historical installation commands, including the source instructions targeting 0.3.0, 0.4.0, and 0.5.2 respectively.
+- Kept genuine differences in available material: 0.3 has no code-based provider quickstart, and the air-gapped installation guide first appears in 0.5.
+- Replaced marketing homepages with documentation overviews and reused shared Community content.
+- Excluded the retired pre-0.3 source remnants, repository-maintenance files, and release-specific themes/workflows/toolchains.
+
+### Mechanical adaptations
+
+- Converted documentation links, image references, and redirect destinations to relative paths. Community links point to the shared site.
+- Imported release-specific public diagrams and screenshots into each version's assets directory without changing their bytes.
+- Added missing navigation titles and headings where the source supplied only body text.
+- Removed trailing whitespace; explicit Markdown hard breaks use backslashes rather than trailing spaces.
+
+Each version was checked with the combined production build, rendered-link/redirect/bundle verification, and the Node.js test suite before proceeding to the next import.

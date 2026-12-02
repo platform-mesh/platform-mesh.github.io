@@ -1,0 +1,9 @@
+- Set up and run:
+  - set-up-platform-mesh-locally.md
+  - speed-up-local-rebuilds.md
+- Access local services:
+  - access-keycloak.md
+  - access-openfga.md
+  - access-kcp-admin.md
+- Operate the local setup:
+  - troubleshoot-local-setup.md
