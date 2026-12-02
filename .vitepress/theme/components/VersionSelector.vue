@@ -72,7 +72,8 @@ onMounted(() => {
 <style scoped>
 .version-selector {
   display: inline-block;
-  margin-left: 12px;
+  flex-shrink: 0;
+  margin-right: 12px;
 }
 .version-dropdown {
   padding: 4px 8px;

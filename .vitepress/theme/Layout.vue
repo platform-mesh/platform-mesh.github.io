@@ -1,7 +1,7 @@
 <template>
   <Layout>
-    <!-- Add version selector to the navigation bar -->
-    <template #nav-bar-content-after>
+    <!-- Keep the docs version selector beside search, away from menu links. -->
+    <template #nav-bar-content-before>
       <VersionSelector />
     </template>
 
