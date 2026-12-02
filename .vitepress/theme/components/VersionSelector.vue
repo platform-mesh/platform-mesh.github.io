@@ -1,5 +1,6 @@
 <template>
-  <div v-if="isDocumentation && versions.length > 1" class="version-selector">
+  <label v-if="isDocumentation && versions.length > 1" class="version-selector">
+    <span>Release:</span>
     <select
       :value="currentVersion"
       :disabled="switching"
@@ -11,7 +12,7 @@
         {{ version.label }}
       </option>
     </select>
-  </div>
+  </label>
 </template>
 
 <script setup lang="ts">
@@ -71,9 +72,13 @@ onMounted(() => {
 
 <style scoped>
 .version-selector {
-  display: inline-block;
-  flex-shrink: 0;
-  margin-right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+  padding-top: 20px;
+  margin-bottom: 4px;
 }
 .version-dropdown {
   padding: 4px 8px;
