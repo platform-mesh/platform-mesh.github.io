@@ -6,6 +6,7 @@ import { loadNavigation, watchNavigation } from '../hack/docs-navigation.mjs'
 import { generateVersions, renderVersions } from '../hack/generate-versions.mjs'
 import { redirectURL } from '../hack/redirects.mjs'
 import { loadLegacyRedirects, writeLegacyRedirects, legacyRedirectsPlugin } from '../hack/legacy-redirects.mjs'
+import { movedPageRedirects } from '../hack/site-redirects.mjs'
 
 // Versions are source directories, not build bases. Only PR previews need a
 // deployment prefix; production and local development serve the site at /.
@@ -16,6 +17,7 @@ const contentDirectory = fileURLToPath(new URL('../content', import.meta.url))
 const configFile = fileURLToPath(import.meta.url)
 const legacyRedirectsFile = fileURLToPath(new URL('redirects.yaml', import.meta.url))
 const navigation = loadNavigation(contentDirectory)
+const compatibilityRedirects = movedPageRedirects(navigation)
 
 export default withMermaid({
   title: 'Platform Mesh',
@@ -43,7 +45,7 @@ export default withMermaid({
   async buildEnd(config) {
     // Standalone builds/previews work without consulting gh-pages. Production
     // deployment augments this list with the legacy releases already published.
-    await writeLegacyRedirects(loadLegacyRedirects(legacyRedirectsFile), config.outDir, base)
+    await writeLegacyRedirects([...loadLegacyRedirects(legacyRedirectsFile), ...compatibilityRedirects], config.outDir, base)
     // Never let GitHub Pages render leftover Markdown as a second Jekyll site.
     await writeFile(`${config.outDir}/.nojekyll`, '')
     await writeFile(`${config.outDir}/versions.js`, renderVersions(await generateVersions(config.outDir)))
@@ -55,14 +57,14 @@ export default withMermaid({
   vite: {
     plugins: [
       watchNavigation(contentDirectory, configFile, navigation),
-      legacyRedirectsPlugin(legacyRedirectsFile, base),
+      legacyRedirectsPlugin(legacyRedirectsFile, base, compatibilityRedirects),
       {
         name: 'platform-mesh:development-versions',
         configureServer(server) {
           server.middlewares.use((req, res, next) => {
             if (req.url !== `${base}versions.js`) return next()
             res.setHeader('Content-Type', 'application/javascript')
-            res.end(renderVersions(navigation.versions.map(({ name, label }) => ({ name, label }))))
+            res.end(renderVersions(navigation.versions.map(({ name, label, path }) => ({ name, label, path }))))
           })
         },
       },
@@ -84,12 +86,8 @@ export default withMermaid({
 
   themeConfig: {
     nav: [
-      { component: 'VersionNavLink', props: { text: 'Home' } },
-      { component: 'VersionNavLink', props: { text: 'Tutorials', area: 'tutorials' } },
-      { component: 'VersionNavLink', props: { text: 'How-to guides', area: 'how-to-guides' } },
-      { component: 'VersionNavLink', props: { text: 'Concepts', area: 'concepts' } },
-      { component: 'VersionNavLink', props: { text: 'Reference', area: 'reference' } },
-      { component: 'VersionNavLink', props: { text: 'Community', area: 'community' } },
+      { component: 'DocumentationNavLink' },
+      { text: 'Community', link: '/community/' },
     ],
     logo: { src: '/pm_logo.svg', width: 24, height: 24 },
     outline: [2, 3, 4, 5],

@@ -12,7 +12,7 @@ export function loadLegacyRedirects(file) {
   return Object.entries(entries).map(([source, destination]) => {
     // Restrict output names to canonical static HTML paths. This also prevents
     // redirects from writing outside the build output or replacing site assets.
-    if (!/^\/(?:[a-zA-Z0-9_-]+\/)*(?:[a-zA-Z0-9_-]+\.html)?$/.test(source)) {
+    if (!/^\/(?:[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*\/)*(?:[a-zA-Z0-9_-]+\.html)?$/.test(source)) {
       fail(`${source}: expected an absolute site path ending in / or .html`)
     }
     const output = source.endsWith('/') ? source.slice(1) + 'index.html' : source.slice(1)
@@ -67,7 +67,7 @@ export async function writeLegacyRedirects(redirects, outputDirectory, base = '/
   }
 }
 
-export function legacyRedirectsPlugin(redirectsFile, base = '/') {
+export function legacyRedirectsPlugin(redirectsFile, base = '/', additionalRedirects = []) {
   return {
     name: 'platform-mesh:legacy-redirects',
     configureServer(server) {
@@ -79,7 +79,7 @@ export function legacyRedirectsPlugin(redirectsFile, base = '/') {
           if (!url.pathname.startsWith(base)) return next()
           let source = '/' + url.pathname.slice(base.length)
           if (source.endsWith('/index.html')) source = source.slice(0, -'index.html'.length)
-          const redirects = loadLegacyRedirects(redirectsFile)
+          const redirects = [...loadLegacyRedirects(redirectsFile), ...additionalRedirects]
           const redirect = redirects.find(entry => entry.source === source || entry.source === source + '/' || entry.source === source + '.html')
           if (!redirect) return next()
           const target = new URL(legacyRedirectTarget(redirect.destination, base), url)

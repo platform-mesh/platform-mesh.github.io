@@ -16,17 +16,26 @@ export function mergeVersions(...lists) {
     })
 }
 
-export function versionFromPath(path, base = '/') {
+function pathSegments(path, base = '/') {
   const pathname = path.split(/[?#]/)[0]
-  const normalizedBase = '/' + base.split('/').filter(Boolean).join('/') + '/'
-  const prefix = normalizedBase === '//' ? '/' : normalizedBase
-  const relative = pathname.startsWith(prefix) ? pathname.slice(prefix.length) : pathname.replace(/^\//, '')
-  const segment = relative.split('/')[0]
+  const prefix = '/' + base.split('/').filter(Boolean).join('/')
+  const normalizedBase = prefix === '/' ? '/' : prefix + '/'
+  return (pathname.startsWith(normalizedBase) ? pathname.slice(normalizedBase.length) : pathname.replace(/^\//, '')).split('/')
+}
+
+export function isDocumentationPath(path, base = '/') {
+  const segments = pathSegments(path, base)
+  return segments[0] === 'docs' && isVersionName(segments[1])
+}
+
+export function versionFromPath(path, base = '/') {
+  const segments = pathSegments(path, base)
+  const segment = segments[0] === 'docs' ? segments[1] : segments[0]
   return isVersionName(segment) ? segment : 'main'
 }
 
-export function versionNavigationLink(relativePath, area = '') {
-  return `/${versionFromPath(relativePath)}/${area ? area.replace(/^\/+|\/+$/g, '') + '/' : ''}`
+export function versionNavigationLink(relativePath) {
+  return `/docs/${versionFromPath(relativePath)}/`
 }
 
 export function canonicalPagePath(path) {
@@ -40,10 +49,11 @@ export function canonicalPagePath(path) {
 export function versionSwitchTarget(pathname, base, selected, knownPages) {
   const prefix = '/' + base.split('/').filter(Boolean).join('/')
   const normalizedBase = prefix === '/' ? '/' : prefix + '/'
-  const relative = pathname.startsWith(normalizedBase) ? pathname.slice(normalizedBase.length) : pathname.replace(/^\//, '')
-  const segments = relative.split('/')
+  const segments = pathSegments(pathname, base)
+  if (segments[0] === 'docs') segments.shift()
   if (isVersionName(segments[0])) segments.shift()
   let page = canonicalPagePath('/' + segments.join('/'))
   if (selected.rootOnly || (knownPages && !knownPages.includes(page))) page = '/'
-  return normalizedBase + selected.name + page
+  const targetRoot = selected.path || (selected.name.startsWith('release-') ? `/${selected.name}/` : `/docs/${selected.name}/`)
+  return normalizedBase + targetRoot.replace(/^\//, '').replace(/\/$/, '') + page
 }

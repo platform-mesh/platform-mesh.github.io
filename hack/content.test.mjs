@@ -18,15 +18,15 @@ const walk = directory => readdirSync(directory, { withFileTypes: true }).flatMa
 test('the actual content has valid sidebars and copy-safe links and redirects', () => {
   const navigation = loadNavigation(content)
   assert.ok(navigation.versions.some(version => version.name === 'main'))
-  const concepts = navigation.sidebar['/main/concepts/']
+  const concepts = navigation.sidebar['/docs/main/concepts/'].slice(1)
   assert.equal(concepts[0].text, 'Foundations')
-  assert.ok(concepts[0].items.some(item => item.link === '/main/concepts/architecture.html'))
-  const guides = navigation.sidebar['/main/how-to-guides/']
+  assert.ok(concepts[0].items.some(item => item.link === '/docs/main/concepts/architecture.html'))
+  const guides = navigation.sidebar['/docs/main/how-to-guides/'].slice(1)
   assert.deepEqual(guides.map(group => group.text), ['Set up and run', 'Platform operators', 'Access local services', 'Operate the local setup'])
   assert.equal(guides[0].items[3].text, 'Upgrading')
-  assert.equal(guides[0].items[3].items[0].link, '/main/how-to-guides/upgrading/26.11/')
+  assert.equal(guides[0].items[3].items[0].link, '/docs/main/how-to-guides/upgrading/26.11/')
   for (const version of navigation.versions) {
-    const versionRoot = resolve(content, version.name)
+    const versionRoot = resolve(content, 'docs', version.name)
     for (const file of walk(versionRoot).filter(file => file.endsWith('.md'))) {
       const source = readFileSync(file, 'utf8')
       assert.doesNotMatch(source, /\]\(\/(?!\/)|(?:href|src)=["']\/(?!\/)/, `${file}: documentation links and assets must be relative`)
@@ -38,8 +38,28 @@ test('the actual content has valid sidebars and copy-safe links and redirects', 
       // Relative Markdown links should not escape the release directory.
       for (const match of source.matchAll(/\]\((\.{1,2}\/[^\s)#?]+)/g)) {
         const target = resolve(dirname(file), match[1])
-        assert.ok(target.startsWith(versionRoot + '/'), `${file}: ${match[1]} escapes its release`)
+        const sharedCommunity = resolve(content, 'community')
+        assert.ok(target.startsWith(versionRoot + '/') || target === sharedCommunity || target.startsWith(sharedCommunity + '/'), `${file}: ${match[1]} escapes its release`)
       }
+    }
+  }
+})
+
+test('homepage and Community are shared while documentation has version-specific landing pages', () => {
+  const homepage = readFrontmatter(resolve(content, 'index.md'))
+  assert.equal(homepage.layout, 'home')
+  assert.ok(!homepage.redirect)
+  const navigation = loadNavigation(content)
+  assert.ok(navigation.sidebar['/community/'])
+  for (const version of navigation.versions) {
+    assert.equal(version.path, `/docs/${version.name}/`)
+    assert.ok(!existsSync(resolve(content, 'docs', version.name, 'community')))
+    assert.notEqual(readFrontmatter(resolve(content, 'docs', version.name, 'index.md')).layout, 'home')
+    const rootSidebar = navigation.sidebar[version.path]
+    assert.equal(rootSidebar[0].text, 'Documentation')
+    assert.equal(rootSidebar[0].items.length, 5)
+    for (const area of ['tutorials', 'how-to-guides', 'concepts', 'reference']) {
+      assert.deepEqual(navigation.sidebar[`${version.path}${area}/`][0], rootSidebar[0])
     }
   }
 })
@@ -51,22 +71,22 @@ test('26.10 keeps its historical content and grouped navigation separate from ma
   assert.ok(release.pages.includes('/concepts/why-platform-mesh.html'))
   assert.ok(!release.pages.includes('/concepts/platform-mesh-manifesto.html'))
   assert.ok(!release.pages.some(page => page.startsWith('/how-to-guides/upgrading/')))
-  const concepts = navigation.sidebar['/v26.10/concepts/']
+  const concepts = navigation.sidebar['/docs/v26.10/concepts/'].slice(1)
   assert.equal(concepts[0].text, 'Foundations')
-  assert.deepEqual(concepts[0].items[0], { text: 'Why Platform Mesh?', link: '/v26.10/concepts/why-platform-mesh.html' })
-  for (const area of ['tutorials', 'how-to-guides', 'concepts', 'reference', 'community']) {
-    assert.ok(navigation.sidebar[`/v26.10/${area}/`], `${area}: release sidebar must be present`)
+  assert.deepEqual(concepts[0].items[0], { text: 'Why Platform Mesh?', link: '/docs/v26.10/concepts/why-platform-mesh.html' })
+  for (const area of ['tutorials', 'how-to-guides', 'concepts', 'reference']) {
+    assert.ok(navigation.sidebar[`/docs/v26.10/${area}/`], `${area}: release sidebar must be present`)
   }
-  assert.ok(existsSync(resolve(content, 'v26.10/assets/diagrams/high-level-arch-lgt.svg')))
-  assert.ok(existsSync(resolve(content, 'v26.10/assets/img/pm-portal.png')))
+  assert.ok(existsSync(resolve(content, 'docs/v26.10/assets/diagrams/high-level-arch-lgt.svg')))
+  assert.ok(existsSync(resolve(content, 'docs/v26.10/assets/img/pm-portal.png')))
   for (const path of ['getting-started', 'overview', 'scenarios', 'scenarios.md', 'get-involved.md']) {
-    assert.ok(!existsSync(resolve(content, 'v26.10', path)), `${path}: retired 0.2 remnants must not be reimported`)
+    assert.ok(!existsSync(resolve(content, 'docs/v26.10', path)), `${path}: retired 0.2 remnants must not be reimported`)
   }
 })
 
 test('retired compatibility URLs live only in the centralized redirect list', () => {
   for (const path of ['main/getting-started', 'main/scenarios', 'main/scenarios.md', 'main/overview', 'main/get-involved.md']) {
-    assert.ok(!existsSync(resolve(content, path)), `${path}: retired content must not remain in main`)
+    assert.ok(!existsSync(resolve(content, 'docs', path)), `${path}: retired content must not remain in main`)
   }
   const redirects = loadLegacyRedirects(resolve(root, '.vitepress/redirects.yaml'))
   for (const prefix of ['', '/main']) {

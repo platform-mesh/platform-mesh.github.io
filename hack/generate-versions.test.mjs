@@ -36,6 +36,20 @@ test('discovers deployed releases, sorts numerically, and preserves legacy navig
   assert.equal(JSON.stringify(window.PLATFORM_MESH_VERSIONS), JSON.stringify(versions))
 })
 
+test('discovers docs versions with their new paths and prefers them over root aliases', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'pm-versions-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  for (const directory of ['main', 'v26.10', 'release-26.10', 'release-0.2', 'docs/main', 'docs/v26.10']) {
+    await mkdir(join(root, directory), { recursive: true })
+    await writeFile(join(root, directory, 'index.html'), '')
+  }
+  assert.deepEqual(await generateVersions(root), [
+    { name: 'main', label: 'main (latest)', path: '/docs/main/' },
+    { name: 'v26.10', label: 'v26.10', path: '/docs/v26.10/' },
+    { name: 'release-0.2', label: 'v0.2', path: '/release-0.2/', rootOnly: true },
+  ])
+})
+
 test('an empty deployment contains no versions', async t => {
   const root = await mkdtemp(join(tmpdir(), 'pm-versions-'))
   t.after(() => rm(root, { recursive: true, force: true }))

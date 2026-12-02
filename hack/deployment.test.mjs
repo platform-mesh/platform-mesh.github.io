@@ -25,8 +25,8 @@ test('deployment cleanup preserves nested legacy releases, previews, shared list
     'versions.js', 'CNAME', '.nojekyll',
   ]
   for (const file of preserved) await write(target, file, `preserve ${file}`)
-  for (const file of ['obsolete.html', 'main/removed.html', 'v26.9/index.html']) await write(target, file, 'obsolete')
-  for (const file of ['index.html', 'main/index.html', 'v26.11/index.html', 'install.sh', 'llms.txt']) await write(source, file, `publish ${file}`)
+  for (const file of ['obsolete.html', 'docs/main/removed.html', 'docs/v26.9/index.html']) await write(target, file, 'obsolete')
+  for (const file of ['index.html', 'community/index.html', 'docs/main/index.html', 'docs/v26.11/index.html', 'install.sh', 'llms.txt']) await write(source, file, `publish ${file}`)
 
   // These are the pinned deploy action's receiver-side protect filters, plus
   // its default exclusions for CNAME/.nojekyll when absent from the source.
@@ -39,8 +39,8 @@ test('deployment cleanup preserves nested legacy releases, previews, shared list
     source + '/', target + '/',
   ])
   for (const file of preserved) assert.equal(await readFile(join(target, file), 'utf8'), `preserve ${file}`)
-  for (const file of ['obsolete.html', 'main/removed.html', 'v26.9/index.html']) await assert.rejects(access(join(target, file)))
-  for (const file of ['index.html', 'main/index.html', 'v26.11/index.html', 'install.sh', 'llms.txt']) {
+  for (const file of ['obsolete.html', 'docs/main/removed.html', 'docs/v26.9/index.html']) await assert.rejects(access(join(target, file)))
+  for (const file of ['index.html', 'community/index.html', 'docs/main/index.html', 'docs/v26.11/index.html', 'install.sh', 'llms.txt']) {
     assert.equal(await readFile(join(target, file), 'utf8'), `publish ${file}`)
   }
 })

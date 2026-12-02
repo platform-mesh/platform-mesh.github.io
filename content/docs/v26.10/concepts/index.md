@@ -1,3 +1,8 @@
+---
+title: Concepts
+navTitle: Concepts
+---
+
 # Concepts
 
 Use this section when you want to understand why Platform Mesh exists, how its parts fit together, and which integration path applies to your work.

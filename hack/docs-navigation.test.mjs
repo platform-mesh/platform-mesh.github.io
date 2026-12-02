@@ -8,9 +8,9 @@ import { loadNavigation, pageLink, readFrontmatter } from './docs-navigation.mjs
 async function fixture(t, sidebar = '- index.md\n- guide.md\n') {
   const root = await mkdtemp(join(tmpdir(), 'pm-navigation-'))
   t.after(() => rm(root, { recursive: true, force: true }))
-  const area = join(root, 'main', 'tutorials')
+  const area = join(root, 'docs', 'main', 'tutorials')
   await mkdir(area, { recursive: true })
-  await writeFile(join(root, 'main', 'index.md'), '---\nlayout: home\n---\n')
+  await writeFile(join(root, 'docs', 'main', 'index.md'), '---\ntitle: Documentation\n---\n')
   await writeFile(join(area, '.sidebar.yaml'), sidebar)
   await writeFile(join(area, 'index.md'), '---\ntitle: Tutorials\n---\n')
   await writeFile(join(area, 'guide.md'), '---\ntitle: Full guide title\nnavTitle: Short guide\n---\n# Guide\n')
@@ -21,19 +21,19 @@ test('loads file-only sidebars in order and uses frontmatter labels', async t =>
   const { root } = await fixture(t)
   const nav = loadNavigation(root)
   assert.deepEqual(nav.sidebar, {
-    '/main/tutorials/': [
-      { text: 'Tutorials', link: '/main/tutorials/' },
-      { text: 'Short guide', link: '/main/tutorials/guide.html' },
+    '/docs/main/tutorials/': [
+      { text: 'Tutorials', link: '/docs/main/tutorials/' },
+      { text: 'Short guide', link: '/docs/main/tutorials/guide.html' },
     ],
   })
-  assert.deepEqual(nav.versions, [{ name: 'main', label: 'main (latest)', pages: ['/', '/tutorials/guide.html', '/tutorials/'] }])
+  assert.deepEqual(nav.versions, [{ name: 'main', label: 'main (latest)', path: '/docs/main/', pages: ['/', '/tutorials/guide.html', '/tutorials/'] }])
 })
 
 test('discovers copied versions, nested sidebars, and unlisted pages without config entries', async t => {
   const { root, area } = await fixture(t)
   const { cp } = await import('node:fs/promises')
   for (const version of ['v26.9', 'v26.11', 'v27.1']) {
-    await cp(join(root, 'main'), join(root, version), { recursive: true })
+    await cp(join(root, 'docs', 'main'), join(root, 'docs', version), { recursive: true })
   }
   await mkdir(join(root, 'unrelated'))
   await mkdir(join(area, 'nested'))
@@ -42,10 +42,10 @@ test('discovers copied versions, nested sidebars, and unlisted pages without con
   await writeFile(join(area, 'unlisted.md'), '# No navigation metadata needed\n')
   const nav = loadNavigation(root)
   assert.deepEqual(nav.versions.map(v => v.name), ['main', 'v27.1', 'v26.11', 'v26.9'])
-  assert.equal(nav.sidebar['/v26.11/tutorials/'][1].link, '/v26.11/tutorials/guide.html')
-  assert.equal(nav.sidebar['/main/tutorials/nested/'][0].text, 'Nested')
+  assert.equal(nav.sidebar['/docs/v26.11/tutorials/'][1].link, '/docs/v26.11/tutorials/guide.html')
+  assert.equal(nav.sidebar['/docs/main/tutorials/nested/'][0].text, 'Nested')
   assert.ok(nav.versions[0].pages.includes('/tutorials/unlisted.html'))
-  assert.ok(!nav.sidebar['/main/tutorials/'].some(item => item.link.endsWith('unlisted.html')))
+  assert.ok(!nav.sidebar['/docs/main/tutorials/'].some(item => item.link.endsWith('unlisted.html')))
 })
 
 for (const [name, yaml, error] of [
@@ -72,15 +72,15 @@ for (const [name, yaml, error] of [
 
 test('supports ordered nested groups while keeping article labels in frontmatter', async t => {
   const { root } = await fixture(t, '- index.md\n- Learning:\n    - Quickstarts:\n        - guide.md\n')
-  assert.deepEqual(loadNavigation(root).sidebar['/main/tutorials/'], [
-    { text: 'Tutorials', link: '/main/tutorials/' },
+  assert.deepEqual(loadNavigation(root).sidebar['/docs/main/tutorials/'], [
+    { text: 'Tutorials', link: '/docs/main/tutorials/' },
     { text: 'Learning', items: [
-      { text: 'Quickstarts', items: [{ text: 'Short guide', link: '/main/tutorials/guide.html' }] },
+      { text: 'Quickstarts', items: [{ text: 'Short guide', link: '/docs/main/tutorials/guide.html' }] },
     ] },
   ])
   const { cp } = await import('node:fs/promises')
-  await cp(join(root, 'main'), join(root, 'v26.11'), { recursive: true })
-  assert.equal(loadNavigation(root).sidebar['/v26.11/tutorials/'][1].items[0].items[0].link, '/v26.11/tutorials/guide.html')
+  await cp(join(root, 'docs', 'main'), join(root, 'docs', 'v26.11'), { recursive: true })
+  assert.equal(loadNavigation(root).sidebar['/docs/v26.11/tutorials/'][1].items[0].items[0].link, '/docs/v26.11/tutorials/guide.html')
 })
 
 test('rejects nesting beyond the theme limit and recursive YAML aliases', async t => {
@@ -104,13 +104,30 @@ test('requires nonempty frontmatter titles, not headings', async t => {
 
 test('rejects symlinks that escape the sidebar area', async t => {
   const { root, area } = await fixture(t, '- outside.md')
-  await symlink(join(root, 'main', 'index.md'), join(area, 'outside.md'))
+  await symlink(join(root, 'docs', 'main', 'index.md'), join(area, 'outside.md'))
   assert.throws(() => loadNavigation(root), /stay inside/)
+})
+
+test('shared Community is loaded once and documentation-area navigation is inherited', async t => {
+  const { root } = await fixture(t)
+  const versionRoot = join(root, 'docs', 'main')
+  await writeFile(join(versionRoot, '.sidebar.yaml'), '- Documentation:\n    - index.md\n    - tutorials/index.md\n')
+  await mkdir(join(root, 'community'))
+  await writeFile(join(root, 'community', 'index.md'), '---\ntitle: Community\n---\n')
+  await writeFile(join(root, 'community', '.sidebar.yaml'), '- index.md\n')
+  // Old root directories are not documentation versions anymore.
+  await mkdir(join(root, 'v99.99'))
+  const navigation = loadNavigation(root)
+  assert.deepEqual(navigation.versions.map(version => version.name), ['main'])
+  assert.deepEqual(navigation.sharedPages, ['/community/'])
+  assert.equal(navigation.sidebar['/community/'][0].text, 'Community')
+  assert.deepEqual(navigation.sidebar['/docs/main/tutorials/'][0], navigation.sidebar['/docs/main/'][0])
+  assert.equal(navigation.sidebar['/docs/main/tutorials/'][1].text, 'Tutorials')
 })
 
 test('requires a homepage for every version directory', async t => {
   const { root } = await fixture(t)
-  await mkdir(join(root, 'v26.11'))
+  await mkdir(join(root, 'docs', 'v26.11'))
   assert.throws(() => loadNavigation(root), /v26\.11.*index\.md/)
 })
 
@@ -124,7 +141,7 @@ test('supports CRLF frontmatter and reports malformed metadata', async t => {
 })
 
 test('maps files and index pages without route rewrites', () => {
-  assert.equal(pageLink('main/concepts/architecture.md'), '/main/concepts/architecture.html')
-  assert.equal(pageLink('main/concepts/index.md'), '/main/concepts/')
+  assert.equal(pageLink('docs/main/concepts/architecture.md'), '/docs/main/concepts/architecture.html')
+  assert.equal(pageLink('docs/main/concepts/index.md'), '/docs/main/concepts/')
   assert.equal(pageLink('index.md'), '/')
 })

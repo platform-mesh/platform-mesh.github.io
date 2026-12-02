@@ -43,6 +43,11 @@ for (const [name, source, error] of [
   })
 }
 
+test('accepts version-directory paths without allowing traversal', async t => {
+  const { file } = await fixture(t, '/v26.10/tutorials/: /docs/v26.10/tutorials/\n')
+  assert.deepEqual(loadLegacyRedirects(file), [{ source: '/v26.10/tutorials/', destination: '/docs/v26.10/tutorials/', output: 'v26.10/tutorials/index.html' }])
+})
+
 test('never overwrites a real built page', async t => {
   const { root, file } = await fixture(t)
   await mkdir(join(root, 'old'))

@@ -38,71 +38,71 @@ Both paths require a Kubernetes operator that reconciles the service's resources
 
 ## Concepts
 
-- [Platform Mesh Manifesto](./main/concepts/platform-mesh-manifesto.html): a one-pager - what is Platform Mesh, problem it solves, benefits and use cases..
-- [Architecture](./main/concepts/architecture.html): Component layers and how user requests flow through the system.
-- [Personas](./main/concepts/personas/): Role guide for platform owners, service providers, and service consumers.
-- [Account model](./main/concepts/account-model.html): How organizations and accounts map to isolated control planes.
-- [Control planes and workspaces](./main/concepts/control-planes.html): How Platform Mesh uses kcp workspaces.
-- [API sharing](./main/concepts/api-sharing.html): How provider APIs become available in consumer workspaces via APIExport and APIBinding.
-- [Identity and authorization](./main/concepts/identity-and-authorization.html): Authentication, authorization data, and kcp enforcement.
-- [Integration paths](./main/concepts/integration-paths.html): When to use api-syncagent vs multi-cluster-runtime.
-- [Provider to consumer interaction](./main/concepts/interaction-patterns/provider-to-consumer.html): The primary interaction flow between providers and consumers.
-- [Provider to provider interaction](./main/concepts/interaction-patterns/provider-to-provider.html): How providers compose services across boundaries.
-- [Cross-consumption](./main/concepts/interaction-patterns/cross-consumption.html): Bidirectional provider-consumer relationships.
-- [Security architecture](./main/concepts/security/): Separation of concerns, OIDC federation, ReBAC, account-model integration.
+- [Platform Mesh Manifesto](./docs/main/concepts/platform-mesh-manifesto.html): a one-pager - what is Platform Mesh, problem it solves, benefits and use cases..
+- [Architecture](./docs/main/concepts/architecture.html): Component layers and how user requests flow through the system.
+- [Personas](./docs/main/concepts/personas/): Role guide for platform owners, service providers, and service consumers.
+- [Account model](./docs/main/concepts/account-model.html): How organizations and accounts map to isolated control planes.
+- [Control planes and workspaces](./docs/main/concepts/control-planes.html): How Platform Mesh uses kcp workspaces.
+- [API sharing](./docs/main/concepts/api-sharing.html): How provider APIs become available in consumer workspaces via APIExport and APIBinding.
+- [Identity and authorization](./docs/main/concepts/identity-and-authorization.html): Authentication, authorization data, and kcp enforcement.
+- [Integration paths](./docs/main/concepts/integration-paths.html): When to use api-syncagent vs multi-cluster-runtime.
+- [Provider to consumer interaction](./docs/main/concepts/interaction-patterns/provider-to-consumer.html): The primary interaction flow between providers and consumers.
+- [Provider to provider interaction](./docs/main/concepts/interaction-patterns/provider-to-provider.html): How providers compose services across boundaries.
+- [Cross-consumption](./docs/main/concepts/interaction-patterns/cross-consumption.html): Bidirectional provider-consumer relationships.
+- [Security architecture](./docs/main/concepts/security/): Separation of concerns, OIDC federation, ReBAC, account-model integration.
 
 ## Tutorials
 
-- [Provider quick start](./main/tutorials/provider-quick-start.html): Publish the HttpBin provider API with api-syncagent and verify the consumer flow.
-- [Explore the example MSP](./main/tutorials/explore-example-msp.html): Use the portal, create an organization and account, and provision the example HttpBin service.
-- [Consume a service from a controller](./main/tutorials/consume-service-from-controller.html): Run a Go controller that watches HttpBin resources from the consumer side.
-- [Build a multi-cluster-runtime provider](./main/tutorials/build-multi-cluster-runtime-provider.html): Build a custom Go provider controller that syncs MongoDB resources across clusters.
+- [Provider quick start](./docs/main/tutorials/provider-quick-start.html): Publish the HttpBin provider API with api-syncagent and verify the consumer flow.
+- [Explore the example MSP](./docs/main/tutorials/explore-example-msp.html): Use the portal, create an organization and account, and provision the example HttpBin service.
+- [Consume a service from a controller](./docs/main/tutorials/consume-service-from-controller.html): Run a Go controller that watches HttpBin resources from the consumer side.
+- [Build a multi-cluster-runtime provider](./docs/main/tutorials/build-multi-cluster-runtime-provider.html): Build a custom Go provider controller that syncs MongoDB resources across clusters.
 
 ## Reference — Components
 
-- [Component overview](./main/reference/components/): All runtime components of a Platform Mesh installation.
-- [kcp](./main/reference/components/kcp.html): The control-plane API server Platform Mesh builds on.
-- [kcp-operator](./main/reference/components/kcp-operator.html): Manages the kcp installation lifecycle (RootShard, Shard, FrontProxy, CacheServer, Kubeconfig CRs).
-- [kcp sharding](./main/reference/components/sharding.html): Sharded deployment topology.
-- [Account operator](./main/reference/components/account-operator.html): Maps accounts to kcp workspaces.
-- [Platform Mesh operator](./main/reference/components/platform-mesh-operator.html): Component lifecycle management.
-- [Security operator](./main/reference/components/security-operator.html): IAM wiring automation.
-- [IAM service](./main/reference/components/iam-service.html): Identity and access management service.
-- [IAM UI](./main/reference/components/iam-ui.html): Identity and access management microfrontend rendered in the Portal.
-- [Keycloak](./main/reference/components/keycloak.html): OpenID Connect authentication.
-- [OpenFGA](./main/reference/components/openfga.html): Relationship-based authorization engine.
-- [rebac-authz-webhook](./main/reference/components/rebac-authz-webhook.html): kcp authorization webhook backed by OpenFGA.
-- [Kubernetes GraphQL Gateway](./main/reference/components/kubernetes-graphql-gateway.html): GraphQL interface for kcp resources.
-- [Portal](./main/reference/components/portal.html): Consumer-facing web UI.
-- [Portal UI library](./main/reference/components/portal/portal-ui-lib.html): Angular library with Platform Mesh portal options and generic UI web components.
-- [Portal server library](./main/reference/components/portal/portal-server-lib.html): NestJS library with Platform Mesh portal backend providers.
-- [Marketplace](./main/reference/components/marketplace.html): Service discovery and binding for consumers.
-- [api-syncagent](./main/reference/components/api-syncagent.html): CRD-based provider integration path.
-- [multi-cluster-runtime](./main/reference/components/multi-cluster-runtime.html): Custom controller provider integration path.
+- [Component overview](./docs/main/reference/components/): All runtime components of a Platform Mesh installation.
+- [kcp](./docs/main/reference/components/kcp.html): The control-plane API server Platform Mesh builds on.
+- [kcp-operator](./docs/main/reference/components/kcp-operator.html): Manages the kcp installation lifecycle (RootShard, Shard, FrontProxy, CacheServer, Kubeconfig CRs).
+- [kcp sharding](./docs/main/reference/components/sharding.html): Sharded deployment topology.
+- [Account operator](./docs/main/reference/components/account-operator.html): Maps accounts to kcp workspaces.
+- [Platform Mesh operator](./docs/main/reference/components/platform-mesh-operator.html): Component lifecycle management.
+- [Security operator](./docs/main/reference/components/security-operator.html): IAM wiring automation.
+- [IAM service](./docs/main/reference/components/iam-service.html): Identity and access management service.
+- [IAM UI](./docs/main/reference/components/iam-ui.html): Identity and access management microfrontend rendered in the Portal.
+- [Keycloak](./docs/main/reference/components/keycloak.html): OpenID Connect authentication.
+- [OpenFGA](./docs/main/reference/components/openfga.html): Relationship-based authorization engine.
+- [rebac-authz-webhook](./docs/main/reference/components/rebac-authz-webhook.html): kcp authorization webhook backed by OpenFGA.
+- [Kubernetes GraphQL Gateway](./docs/main/reference/components/kubernetes-graphql-gateway.html): GraphQL interface for kcp resources.
+- [Portal](./docs/main/reference/components/portal.html): Consumer-facing web UI.
+- [Portal UI library](./docs/main/reference/components/portal/portal-ui-lib.html): Angular library with Platform Mesh portal options and generic UI web components.
+- [Portal server library](./docs/main/reference/components/portal/portal-server-lib.html): NestJS library with Platform Mesh portal backend providers.
+- [Marketplace](./docs/main/reference/components/marketplace.html): Service discovery and binding for consumers.
+- [api-syncagent](./docs/main/reference/components/api-syncagent.html): CRD-based provider integration path.
+- [multi-cluster-runtime](./docs/main/reference/components/multi-cluster-runtime.html): Custom controller provider integration path.
 
 ## Reference — kcp Internals
 
-- [API sharing](./main/reference/components/kcp/api-sharing.html): APIExport, APIBinding, and permission claims in Platform Mesh context.
-- [Identity and authorization](./main/reference/components/kcp/identity-and-authorization.html): OIDC, RBAC, and webhook configuration.
-- [Virtual workspaces](./main/reference/components/kcp/virtual-workspaces.html): Provider-side wildcard endpoints.
-- [Watch and sync](./main/reference/components/kcp/watch-and-sync.html): How state flows between control plane and service clusters.
-- [Workspaces](./main/reference/components/kcp/workspaces.html): Workspace hierarchy and types.
+- [API sharing](./docs/main/reference/components/kcp/api-sharing.html): APIExport, APIBinding, and permission claims in Platform Mesh context.
+- [Identity and authorization](./docs/main/reference/components/kcp/identity-and-authorization.html): OIDC, RBAC, and webhook configuration.
+- [Virtual workspaces](./docs/main/reference/components/kcp/virtual-workspaces.html): Provider-side wildcard endpoints.
+- [Watch and sync](./docs/main/reference/components/kcp/watch-and-sync.html): How state flows between control plane and service clusters.
+- [Workspaces](./docs/main/reference/components/kcp/workspaces.html): Workspace hierarchy and types.
 
 ## Reference — Resources
 
-- [Account resource](./main/reference/resources/account-resource.html): The central Platform Mesh tenancy object.
-- [IAM Store resource](./main/reference/resources/iamstore-resource.html): OpenFGA authorization store per account.
-- [ContentConfiguration](./main/reference/resources/content-configuration.html): Register UI extensions with the Portal.
-- [Metadata catalog](./main/reference/resources/metadata-catalog.html): Platform Mesh API groups, labels, and finalizers.
+- [Account resource](./docs/main/reference/resources/account-resource.html): The central Platform Mesh tenancy object.
+- [IAM Store resource](./docs/main/reference/resources/iamstore-resource.html): OpenFGA authorization store per account.
+- [ContentConfiguration](./docs/main/reference/resources/content-configuration.html): Register UI extensions with the Portal.
+- [Metadata catalog](./docs/main/reference/resources/metadata-catalog.html): Platform Mesh API groups, labels, and finalizers.
 
 ## How-to Guides
 
-- [Set up Platform Mesh locally](./main/how-to-guides/set-up-platform-mesh-locally.html): Local development environment setup.
-- [Access kcp admin](./main/how-to-guides/access-kcp-admin.html): Administrative access to the kcp control plane.
-- [Access Keycloak](./main/how-to-guides/access-keycloak.html): Administrative access to Keycloak.
-- [Access OpenFGA](./main/how-to-guides/access-openfga.html): Administrative access to OpenFGA.
-- [Speed up local rebuilds](./main/how-to-guides/speed-up-local-rebuilds.html): Optimize the local development loop.
-- [Troubleshoot local setup](./main/how-to-guides/troubleshoot-local-setup.html): Common issues and fixes.
+- [Set up Platform Mesh locally](./docs/main/how-to-guides/set-up-platform-mesh-locally.html): Local development environment setup.
+- [Access kcp admin](./docs/main/how-to-guides/access-kcp-admin.html): Administrative access to the kcp control plane.
+- [Access Keycloak](./docs/main/how-to-guides/access-keycloak.html): Administrative access to Keycloak.
+- [Access OpenFGA](./docs/main/how-to-guides/access-openfga.html): Administrative access to OpenFGA.
+- [Speed up local rebuilds](./docs/main/how-to-guides/speed-up-local-rebuilds.html): Optimize the local development loop.
+- [Troubleshoot local setup](./docs/main/how-to-guides/troubleshoot-local-setup.html): Common issues and fixes.
 
 ## Guidance for LLM Agents
 
@@ -115,23 +115,23 @@ When assisting users who are building service providers for Platform Mesh:
    - Type mapping between consumer-facing APIs and downstream resources does not by itself require multi-cluster-runtime — tools like KRO can handle that transformation in the kcp layer with api-syncagent.
 
 2. **Provider controllers reconcile resources from virtual workspaces.** The provider does not connect to each consumer workspace individually. It watches its APIExport's virtual-workspace endpoints (one per shard, via `APIExportEndpointSlice.status`), which aggregate all bound consumer resources for that shard. The provider's controller identity is granted access via verbs on the `apiexports/content` subresource in the APIExport's workspace plus read access to `APIExportEndpointSlice` — not by per-workspace credentials.
-   - Platform Mesh: [Virtual workspaces](./main/reference/components/kcp/virtual-workspaces.html), [Identity and authorization](./main/concepts/identity-and-authorization.html)
+   - Platform Mesh: [Virtual workspaces](./docs/main/reference/components/kcp/virtual-workspaces.html), [Identity and authorization](./docs/main/concepts/identity-and-authorization.html)
    - Upstream kcp: [Virtual workspaces](https://docs.kcp.io/kcp/main/concepts/apis/exporting-apis/#virtual-workspace), [Authorization](https://docs.kcp.io/kcp/main/concepts/authorization/)
 
 3.  **The provider owns the APIExport and the operator.** The provider defines the API contract as one or more `APIResourceSchema` objects (the kcp equivalent of a CRD; an APIExport references APIResourceSchemas, not CRDs directly), publishes them as an APIExport from a provider workspace, and runs the operator that reconciles consumer-created resources into real services.
-   - Platform Mesh: [API sharing](./main/concepts/api-sharing.html), [Control planes and workspaces](./main/concepts/control-planes.html)
+   - Platform Mesh: [API sharing](./docs/main/concepts/api-sharing.html), [Control planes and workspaces](./docs/main/concepts/control-planes.html)
    - Upstream kcp: [Exporting and binding APIs](https://docs.kcp.io/kcp/main/concepts/apis/exporting-apis/)
 
 4. **Permission claims require explicit consumer consent.** If the provider needs to access resources in a consumer workspace beyond instances of its own exported API (e.g., write Secrets, read ConfigMaps, or read resources from another APIExport — which requires the other APIExport's `identityHash`), it declares permission claims on the APIExport with the required verbs. Consumers explicitly accept claims on their APIBinding (with optional verb or label-selector narrowing); the provider's effective permissions are the intersection of declared and accepted. New claims added later are not auto-accepted.
-   - Platform Mesh: [API sharing — Permission claims](./main/concepts/api-sharing.html)
+   - Platform Mesh: [API sharing — Permission claims](./docs/main/concepts/api-sharing.html)
    - Upstream kcp: [Permission claims](https://docs.kcp.io/kcp/main/concepts/apis/exporting-apis/#permission-claims)
 
 5. **Status flows back through the same path.** The provider reads consumer-created spec and writes status (or full updates, subject to the APIExport's maximal permission policy) on those objects through the same APIExport virtual workspace. The consumer sees status in their workspace without needing provider-side access.
-   - Platform Mesh: [Provider to consumer interaction](./main/concepts/interaction-patterns/provider-to-consumer.html)
+   - Platform Mesh: [Provider to consumer interaction](./docs/main/concepts/interaction-patterns/provider-to-consumer.html)
 
 6. **The consumer never touches the provider runtime directly.** All interaction is mediated through kcp workspaces, APIExport/APIBinding, and the Platform Mesh identity and authorization layers.
-   - Platform Mesh: [Personas](./main/concepts/personas/), [API sharing](./main/concepts/api-sharing.html)
+   - Platform Mesh: [Personas](./docs/main/concepts/personas/), [API sharing](./docs/main/concepts/api-sharing.html)
 
 7. **For local development, direct users to the tutorials.** The provider quick start and multi-cluster-runtime tutorial are the canonical paths for building and testing a new provider.
-   - [Provider quick start](./main/tutorials/provider-quick-start.html) (api-syncagent path)
-   - [Build a multi-cluster-runtime provider](./main/tutorials/build-multi-cluster-runtime-provider.html) (mcr path)
+   - [Provider quick start](./docs/main/tutorials/provider-quick-start.html) (api-syncagent path)
+   - [Build a multi-cluster-runtime provider](./docs/main/tutorials/build-multi-cluster-runtime-provider.html) (mcr path)

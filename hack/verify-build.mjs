@@ -4,6 +4,8 @@ import { resolve, relative } from 'node:path'
 import { runInNewContext } from 'node:vm'
 import { fileURLToPath } from 'node:url'
 import { loadLegacyRedirects, legacyRedirectTarget } from './legacy-redirects.mjs'
+import { loadNavigation } from './docs-navigation.mjs'
+import { movedPageRedirects } from './site-redirects.mjs'
 
 export function verifyBuild(directory, base = '/') {
   const root = resolve(directory)
@@ -52,7 +54,8 @@ export function verifyBuild(directory, base = '/') {
   assert.ok(window.PLATFORM_MESH_VERSIONS.some(version => version.name === 'main'))
   for (const file of ['install.sh', 'llms.txt', '.nojekyll']) assert.ok(existsSync(resolve(root, file)), `missing ${file}`)
   const redirectsFile = fileURLToPath(new URL('../.vitepress/redirects.yaml', import.meta.url))
-  for (const redirect of loadLegacyRedirects(redirectsFile)) {
+  const navigation = loadNavigation(fileURLToPath(new URL('../content', import.meta.url)))
+  for (const redirect of [...loadLegacyRedirects(redirectsFile), ...movedPageRedirects(navigation)]) {
     const source = readFileSync(resolve(root, redirect.output), 'utf8')
     const target = legacyRedirectTarget(redirect.destination, normalizedBase)
     assert.ok(source.includes(`url=${target}`), `${redirect.source}: missing centralized redirect to ${target}`)

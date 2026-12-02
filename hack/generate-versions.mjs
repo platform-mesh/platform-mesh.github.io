@@ -7,20 +7,27 @@ import { isVersionName, mergeVersions } from './version-paths.mjs'
 
 export async function generateVersions(deploymentDirectory) {
   const versions = []
-  for (const entry of await readdir(deploymentDirectory, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue
-    if (!isVersionName(entry.name)) continue
-    try {
-      await access(join(deploymentDirectory, entry.name, 'index.html'))
-    } catch (error) {
-      if (error.code === 'ENOENT') continue
+  for (const prefix of ['', 'docs']) {
+    let entries
+    try { entries = await readdir(join(deploymentDirectory, prefix), { withFileTypes: true }) } catch (error) {
+      if (prefix && error.code === 'ENOENT') continue
       throw error
     }
-    versions.push({
-      name: entry.name,
-      label: entry.name === 'main' ? 'main (latest)' : entry.name.replace(/^release-/, 'v'),
-      ...(['release-0.1', 'release-0.2'].includes(entry.name) ? { rootOnly: true } : {}),
-    })
+    for (const entry of entries) {
+      if (!entry.isDirectory() || !isVersionName(entry.name)) continue
+      try {
+        await access(join(deploymentDirectory, prefix, entry.name, 'index.html'))
+      } catch (error) {
+        if (error.code === 'ENOENT') continue
+        throw error
+      }
+      versions.push({
+        name: entry.name,
+        label: entry.name === 'main' ? 'main (latest)' : entry.name.replace(/^release-/, 'v'),
+        path: `/${prefix ? prefix + '/' : ''}${entry.name}/`,
+        ...(['release-0.1', 'release-0.2'].includes(entry.name) ? { rootOnly: true } : {}),
+      })
+    }
   }
   return mergeVersions(versions)
 }

@@ -46,18 +46,29 @@ export function loadNavigation(contentDirectory) {
   const versions = []
   const titles = new Map()
   const sidebarFiles = new Set()
-  for (const entry of readdirSync(root, { withFileTypes: true })) {
-    if (!entry.isDirectory() || !isContentVersion(entry.name)) continue
-    const versionRoot = join(root, entry.name)
-    if (!statSync(join(versionRoot, 'index.md'), { throwIfNoEntry: false })?.isFile()) {
-      throw new Error(`${versionRoot}: documentation versions must have an index.md`)
+  const sharedPages = []
+  const docsRoot = join(root, 'docs')
+  const directories = readdirSync(docsRoot, { withFileTypes: true })
+    .filter(entry => entry.isDirectory() && isContentVersion(entry.name))
+    .map(entry => ({ directory: join(docsRoot, entry.name), name: entry.name }))
+  if (statSync(join(root, 'community'), { throwIfNoEntry: false })?.isDirectory()) {
+    directories.push({ directory: join(root, 'community') })
+  }
+  for (const { directory, name } of directories) {
+    const files = walk(directory)
+    if (name) {
+      if (!statSync(join(directory, 'index.md'), { throwIfNoEntry: false })?.isFile()) {
+        throw new Error(`${directory}: documentation versions must have an index.md`)
+      }
+      versions.push({
+        name,
+        label: name === 'main' ? 'main (latest)' : name,
+        path: `/docs/${name}/`,
+        pages: files.filter(file => file.endsWith('.md')).map(file => pageLink(relative(directory, file))),
+      })
+    } else {
+      sharedPages.push(...files.filter(file => file.endsWith('.md')).map(file => pageLink(relative(root, file))))
     }
-    const files = walk(versionRoot)
-    versions.push({
-      name: entry.name,
-      label: entry.name === 'main' ? 'main (latest)' : entry.name,
-      pages: files.filter(file => file.endsWith('.md')).map(file => pageLink(relative(versionRoot, file))),
-    })
     for (const file of files.filter(file => file.endsWith(`${sep}.sidebar.yaml`))) {
       sidebarFiles.add(file)
       let entries
@@ -98,8 +109,17 @@ export function loadNavigation(contentDirectory) {
       sidebar['/' + relative(root, dirname(file)).replaceAll(sep, '/') + '/'] = parseItems(entries)
     }
   }
+  // Keep the documentation-area navigation available after removing these
+  // areas from the global header. Its labels/order live in the version's YAML.
+  for (const version of versions) {
+    const overview = sidebar[version.path]
+    if (!overview) continue
+    for (const path of Object.keys(sidebar)) {
+      if (path !== version.path && path.startsWith(version.path)) sidebar[path] = [...overview, ...sidebar[path]]
+    }
+  }
   versions.sort((a, b) => a.name === 'main' ? -1 : b.name === 'main' ? 1 : b.name.localeCompare(a.name, 'en', { numeric: true }))
-  return { sidebar, versions, titles, sidebarFiles }
+  return { sidebar, versions, titles, sidebarFiles, sharedPages }
 }
 
 // Let VitePress's normal config-change handler recreate its server. A Vite-only

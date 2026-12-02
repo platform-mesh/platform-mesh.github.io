@@ -1,5 +1,5 @@
 <template>
-  <div v-if="versions.length > 1" class="version-selector">
+  <div v-if="isDocumentation && versions.length > 1" class="version-selector">
     <select
       :value="currentVersion"
       :disabled="switching"
@@ -17,12 +17,13 @@
 <script setup lang="ts">
 import { computed, ref, onMounted } from 'vue'
 import { useData, useRoute } from 'vitepress'
-import { mergeVersions, versionFromPath, versionSwitchTarget } from '../../../hack/version-paths.mjs'
+import { isDocumentationPath, mergeVersions, versionFromPath, versionSwitchTarget } from '../../../hack/version-paths.mjs'
 
 interface Version {
   name: string
   label: string
   rootOnly?: boolean
+  path?: string
   pages?: string[]
 }
 
@@ -35,10 +36,10 @@ const route = useRoute()
 const deployedVersions = ref<Version[]>([])
 const switching = ref(false)
 const builtVersions = computed<Version[]>(() => theme.value.docsVersions || [])
-const currentVersion = computed(() => versionFromPath(
-  page.value.relativePath === '404.md' ? route.path : page.value.relativePath,
-  page.value.relativePath === '404.md' ? site.value.base : '/',
-))
+const currentPath = computed(() => page.value.relativePath === '404.md' ? route.path : page.value.relativePath)
+const currentBase = computed(() => page.value.relativePath === '404.md' ? site.value.base : '/')
+const isDocumentation = computed(() => isDocumentationPath(currentPath.value, currentBase.value))
+const currentVersion = computed(() => versionFromPath(currentPath.value, currentBase.value))
 const versions = computed<Version[]>(() => mergeVersions(deployedVersions.value, builtVersions.value))
 
 async function switchVersion(event: Event) {
@@ -52,9 +53,9 @@ async function switchVersion(event: Event) {
   // verify the matching page before sending a reader to a potentially missing URL.
   if (!selected.pages && !selected.rootOnly) {
     try {
-      if (!(await fetch(target, { method: 'HEAD' })).ok) target = `${base}${selected.name}/`
+      if (!(await fetch(target, { method: 'HEAD' })).ok) target = versionSwitchTarget('/', base, selected, [])
     } catch {
-      target = `${base}${selected.name}/`
+      target = versionSwitchTarget('/', base, selected, [])
     }
   }
   window.location.assign(target)

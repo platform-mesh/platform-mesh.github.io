@@ -1,3 +1,8 @@
+---
+title: Learning path
+navTitle: Tutorials
+---
+
 # Learning path
 
 Tutorials are for learning by doing. Follow them in order if this is your first time using Platform Mesh.
@@ -19,7 +24,7 @@ Use [How-to guides](../how-to-guides/) for specific local tasks, or read [Concep
 
 ## Community and support
 
-Platform Mesh welcomes contributions from the community. The project's [contributing guide](https://github.com/platform-mesh/.github/blob/main/CONTRIBUTING.md) covers how to find work, open pull requests, and review changes. If you have any questions or want to leave feedback, please reach out via [our community channels](../community/).
+Platform Mesh welcomes contributions from the community. The project's [contributing guide](https://github.com/platform-mesh/.github/blob/main/CONTRIBUTING.md) covers how to find work, open pull requests, and review changes. If you have any questions or want to leave feedback, please reach out via [our community channels](../../../community/).
 
 ## Related sections
 
