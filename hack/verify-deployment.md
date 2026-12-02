@@ -17,7 +17,8 @@ Open `http://localhost:4173/` and verify:
 - [ ] The header menu contains only Documentation and Community, in addition to the existing GitHub link.
 - [ ] No version selector appears on the homepage or Community pages.
 - [ ] `/community/` has one shared sidebar and its links work.
-- [ ] `/docs/` opens `/docs/main/`, which shows a documentation overview, not another marketing homepage.
+- [ ] `/docs/` opens the highest numbered stable release's overview, not main or another marketing homepage. Its no-JavaScript redirect/fallback link uses the same target.
+- [ ] Shared-page Documentation header links, homepage actions, and Community documentation links use that same stable release. Explicit docs version context, including main, is preserved.
 - [ ] The centered Release selector appears above Documentation in the sidebar, not in the header.
 - [ ] It offers main, v26.10, v0.5, v0.4, v0.3, v0.2, and v0.1 in that order, highlights the current release, and switches matching pages.
 - [ ] Missing pages fall back to the selected documentation overview.
@@ -71,6 +72,7 @@ Verify:
 - [ ] The homepage and Community are not copied or versioned.
 - [ ] Matching-page switching and missing-page fallback work in production and preview bases.
 - [ ] The global logo still links to the shared homepage.
+- [ ] With v99.99 as the highest stable version, `/docs/`, shared header links, homepage actions, and Community documentation links automatically target v99.99 without any default-version edits.
 
 Remove the temporary directory after testing. Search remains combined across shared content and included versions.
 
@@ -124,7 +126,7 @@ Check for a YAML list of relative Markdown filenames or named groups. Each group
 
 ### A copied version links to main or the site root unexpectedly
 
-Use relative paths within its docs directory. Shared Community links intentionally leave the version, while homepage calls to action and shared Community's documentation links intentionally use main.
+Use relative paths within its docs directory. Shared Community links intentionally leave the version, while homepage calls to action and shared Community's documentation links intentionally use the dynamically selected latest stable release.
 
 ### Images fail only in previews
 

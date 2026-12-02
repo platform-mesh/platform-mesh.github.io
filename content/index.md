@@ -12,10 +12,10 @@ hero:
   actions:
     - theme: brand
       text: Getting Started
-      link: ./docs/main/tutorials/
+      link: latest-stable:tutorials/
     - theme: alt
       text: Concepts
-      link: ./docs/main/concepts/
+      link: latest-stable:concepts/
 
 features:
   - icon:

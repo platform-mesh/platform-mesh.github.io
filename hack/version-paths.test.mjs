@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { canonicalPagePath, isDocumentationPath, mergeVersions, versionFromPath, versionNavigationLink, versionSwitchTarget } from './version-paths.mjs'
+import { canonicalPagePath, isDocumentationPath, latestStableVersion, mergeVersions, stableDocumentationLink, versionFromPath, versionNavigationLink, versionSwitchTarget } from './version-paths.mjs'
 import { redirectURL } from './redirects.mjs'
 
 const main = { name: 'main', label: 'main (latest)', path: '/docs/main/' }
@@ -42,11 +42,41 @@ test('only documentation pages have version context for the selector', () => {
   assert.ok(isDocumentationPath('/pr-preview/pr-123/docs/v26.10/', '/pr-preview/pr-123/'))
 })
 
-test('Documentation header link keeps the current docs version or defaults to main', () => {
-  assert.equal(versionNavigationLink('docs/v26.11/concepts/architecture.md'), '/docs/v26.11/')
-  assert.equal(versionNavigationLink('docs/v26.11/index.md'), '/docs/v26.11/')
-  assert.equal(versionNavigationLink('index.md'), '/docs/main/')
-  assert.equal(versionNavigationLink('community/index.md'), '/docs/main/')
+test('Documentation header link keeps the current docs version or defaults to latest stable', () => {
+  const versions = [main, release]
+  assert.equal(versionNavigationLink('docs/v26.11/concepts/architecture.md', versions), '/docs/v26.11/')
+  assert.equal(versionNavigationLink('docs/v26.11/index.md', versions), '/docs/v26.11/')
+  assert.equal(versionNavigationLink('docs/main/index.md', versions), '/docs/main/')
+  assert.equal(versionNavigationLink('index.md', versions), '/docs/v26.11/')
+  assert.equal(versionNavigationLink('community/index.md', versions), '/docs/v26.11/')
+})
+
+test('latest stable uses numeric ordering and excludes development, prereleases, and legacy aliases', () => {
+  const versions = ['main', 'v26.9', 'v0.5', 'v26.10', 'v27.0-rc.1', 'release-28.0'].map(name => ({ name }))
+  assert.equal(latestStableVersion(versions).name, 'v26.10')
+  assert.equal(latestStableVersion([{ name: 'v0.9' }, { name: 'v0.10' }]).name, 'v0.10')
+  assert.equal(latestStableVersion([...versions, release]).name, 'v26.11')
+  assert.deepEqual(versions.map(version => version.name), ['main', 'v26.9', 'v0.5', 'v26.10', 'v27.0-rc.1', 'release-28.0'])
+})
+
+test('a missing stable release fails clearly instead of silently choosing main', () => {
+  assert.throws(() => latestStableVersion([main]), /No stable documentation version found/)
+})
+
+test('stable links use canonical page URLs and validate their relative paths', () => {
+  const stable = { ...release, pages: ['/', '/concepts/', '/concepts/architecture.html'] }
+  assert.equal(stableDocumentationLink([main, stable]), '/docs/v26.11/')
+  assert.equal(stableDocumentationLink([stable], 'concepts/index.html'), '/docs/v26.11/concepts/')
+  assert.equal(stableDocumentationLink([stable], 'concepts/architecture.md#overview'), '/docs/v26.11/concepts/architecture.html#overview')
+  assert.throws(() => stableDocumentationLink([stable], 'missing.html'), /does not exist/)
+  for (const path of ['../main/', '/concepts/', 'https://example.com/', 'concepts/../../']) {
+    assert.throws(() => stableDocumentationLink([stable], path), /Invalid stable documentation path/)
+  }
+})
+
+test('symbolic latest-stable redirects resolve dynamically with preview prefixes', () => {
+  assert.equal(redirectURL('docs/index.md', 'latest-stable', '/', [main, release]), '/docs/v26.11/')
+  assert.equal(redirectURL('docs/index.md', 'latest-stable', '/pr-preview/pr-123/', [main, release]), '/pr-preview/pr-123/docs/v26.11/')
 })
 
 test('switches matching docs pages without losing directory index semantics', () => {

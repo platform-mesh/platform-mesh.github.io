@@ -15,7 +15,7 @@ Platform Mesh chat lives on the [Linux Foundation Zulip server](https://linuxfou
 
 ## Don't report security issues in chat
 
-Posting a vulnerability in public chat exposes it to potential attackers before a fix exists. Follow the [security policy](../docs/main/reference/security/) to report it through the project's private intake.
+Posting a vulnerability in public chat exposes it to potential attackers before a fix exists. Follow the <StableDocLink path="reference/security/">security policy</StableDocLink> to report it through the project's private intake.
 
 ## Code of conduct
 

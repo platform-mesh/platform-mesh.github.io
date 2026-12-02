@@ -34,8 +34,30 @@ export function versionFromPath(path, base = '/') {
   return isVersionName(segment) ? segment : 'main'
 }
 
-export function versionNavigationLink(relativePath) {
-  return `/docs/${versionFromPath(relativePath)}/`
+export function latestStableVersion(versions = []) {
+  const stable = versions.filter(version => /^v\d+\.\d+$/.test(version.name))
+    .sort((a, b) => b.name.localeCompare(a.name, 'en', { numeric: true }))[0]
+  if (!stable) throw new Error('No stable documentation version found; expected a vMAJOR.MINOR directory under content/docs/')
+  return stable
+}
+
+export function stableDocumentationLink(versions, page = '') {
+  const stable = latestStableVersion(versions)
+  const [, pathname, suffix = ''] = page.match(/^([^?#]*)([?#].*)?$/)
+  if (!/^(?:[a-zA-Z0-9._-]+\/)*(?:[a-zA-Z0-9._-]+)?$/.test(pathname) || pathname.split('/').some(part => part === '.' || part === '..')) {
+    throw new Error(`Invalid stable documentation path: ${page}`)
+  }
+  const canonical = canonicalPagePath('/' + pathname.replace(/\.md$/, '.html'))
+  if (stable.pages && !stable.pages.includes(canonical)) {
+    throw new Error(`${stable.name}: stable documentation page does not exist: ${page}`)
+  }
+  return (stable.path || `/docs/${stable.name}/`) + canonical.slice(1) + suffix
+}
+
+export function versionNavigationLink(relativePath, versions = []) {
+  return isDocumentationPath(relativePath)
+    ? `/docs/${versionFromPath(relativePath)}/`
+    : stableDocumentationLink(versions)
 }
 
 export function canonicalPagePath(path) {

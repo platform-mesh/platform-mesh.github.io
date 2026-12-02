@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { loadNavigation, pageLink, readFrontmatter } from './docs-navigation.mjs'
+import { latestStableVersion } from './version-paths.mjs'
 
 async function fixture(t, sidebar = '- index.md\n- guide.md\n') {
   const root = await mkdtemp(join(tmpdir(), 'pm-navigation-'))
@@ -42,6 +43,7 @@ test('discovers copied versions, nested sidebars, and unlisted pages without con
   await writeFile(join(area, 'unlisted.md'), '# No navigation metadata needed\n')
   const nav = loadNavigation(root)
   assert.deepEqual(nav.versions.map(v => v.name), ['main', 'v27.1', 'v26.11', 'v26.9'])
+  assert.equal(latestStableVersion(nav.versions).path, '/docs/v27.1/')
   assert.equal(nav.sidebar['/docs/v26.11/tutorials/'][1].link, '/docs/v26.11/tutorials/guide.html')
   assert.equal(nav.sidebar['/docs/main/tutorials/nested/'][0].text, 'Nested')
   assert.ok(nav.versions[0].pages.includes('/tutorials/unlisted.html'))

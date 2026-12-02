@@ -4,8 +4,8 @@ import { useData } from 'vitepress'
 import VPLink from 'vitepress/dist/client/theme-default/components/VPLink.vue'
 import { versionNavigationLink } from '../../../hack/version-paths.mjs'
 
-const { page } = useData()
-const link = computed(() => versionNavigationLink(page.value.relativePath))
+const { page, theme } = useData()
+const link = computed(() => versionNavigationLink(page.value.relativePath, theme.value.docsVersions))
 const active = computed(() => page.value.relativePath.startsWith('docs/'))
 </script>
 

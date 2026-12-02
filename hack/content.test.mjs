@@ -7,6 +7,7 @@ import { loadNavigation, readFrontmatter } from './docs-navigation.mjs'
 import { redirectURL } from './redirects.mjs'
 import { parse } from 'yaml'
 import { loadLegacyRedirects } from './legacy-redirects.mjs'
+import { stableDocumentationLink } from './version-paths.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const content = resolve(root, 'content')
@@ -63,6 +64,23 @@ test('homepage and Community are shared while documentation has version-specific
     for (const area of areas) {
       assert.deepEqual(navigation.sidebar[`${version.path}${area}/`][0], rootSidebar[0])
     }
+  }
+})
+
+test('shared entry points select stable documentation without hardcoding a release', () => {
+  const navigation = loadNavigation(content)
+  const entry = resolve(content, 'docs/index.md')
+  assert.equal(readFrontmatter(entry).redirect, 'latest-stable')
+  assert.match(readFileSync(entry, 'utf8'), /<StableDocLink>/)
+  const homepage = readFrontmatter(resolve(content, 'index.md'))
+  for (const action of homepage.hero.actions) {
+    assert.ok(action.link.startsWith('latest-stable:'))
+    stableDocumentationLink(navigation.versions, action.link.slice('latest-stable:'.length))
+  }
+  for (const file of walk(resolve(content, 'community')).filter(file => file.endsWith('.md'))) {
+    const source = readFileSync(file, 'utf8')
+    assert.doesNotMatch(source, /\.\.\/docs\/(?:main|v\d)/, `${file}: shared docs links should follow stable automatically`)
+    for (const match of source.matchAll(/<StableDocLink path="([^"]+)"/g)) stableDocumentationLink(navigation.versions, match[1])
   }
 })
 

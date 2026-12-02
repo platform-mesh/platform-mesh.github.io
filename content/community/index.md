@@ -12,8 +12,8 @@ Platform Mesh is open source and developed in the open. This section covers wher
 Platform Mesh is hosted on GitHub:
 
 - [github.com/platform-mesh](https://github.com/platform-mesh) — the organization and all repositories.
-- [Install Platform Mesh](../docs/main/how-to-guides/install-platform-mesh) — install on a development machine.
-- [Tutorials](../docs/main/tutorials/) — guided walkthroughs.
+- <StableDocLink path="how-to-guides/install-platform-mesh.html">Install Platform Mesh</StableDocLink> — install on a development machine.
+- <StableDocLink path="tutorials/">Tutorials</StableDocLink> — guided walkthroughs.
 
 ## Where to find people
 
@@ -31,4 +31,4 @@ Platform Mesh follows the [Code of Conduct](https://github.com/platform-mesh/.gi
 
 ## Reporting a vulnerability
 
-To report a security issue, follow the process described in the [security policy](../docs/main/reference/security/). Don't report vulnerabilities through GitHub issues or in chat.
+To report a security issue, follow the process described in the <StableDocLink path="reference/security/">security policy</StableDocLink>. Don't report vulnerabilities through GitHub issues or in chat.

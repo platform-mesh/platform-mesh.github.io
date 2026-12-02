@@ -13,7 +13,7 @@ content/docs/main/concepts/architecture.md  → /docs/main/concepts/architecture
 content/docs/v26.10/concepts/architecture.md → /docs/v26.10/concepts/architecture.html
 ```
 
-All source versions are maintained on the main branch. VitePress uses filesystem routing without route rewrites. The header contains Documentation and Community; the logo links to the homepage. The labeled Release selector sits above the Documentation heading in the sidebar and appears only within documentation.
+All source versions are maintained on the main branch. VitePress uses filesystem routing without route rewrites. The header contains Documentation and Community; the logo links to the homepage. The labeled Release selector sits above the Documentation heading in the sidebar and appears only within documentation. `/docs/` and documentation links from shared site pages automatically use the highest numbered stable `vXX.YY` directory; links within documentation retain the current version.
 
 Documentation follows the [Diátaxis](https://diataxis.fr) framework:
 
@@ -36,7 +36,8 @@ Documentation follows the [Diátaxis](https://diataxis.fr) framework:
    npm test
    npm run dev
    # Homepage: http://localhost:5173/
-   # Documentation: http://localhost:5173/docs/main/
+   # Latest stable documentation: http://localhost:5173/docs/
+   # Development documentation: http://localhost:5173/docs/main/
    # Community: http://localhost:5173/community/
    ```
 
@@ -60,7 +61,7 @@ npm run build
 npm run test:build
 ```
 
-No central version registration is necessary. Homepage and Community are outside the copied directory and remain shared. Each documentation version has its own overview and area sidebars.
+No central version registration or default-version edit is necessary. A new highest numbered release automatically becomes the stable default. Homepage and Community are outside the copied directory and remain shared. Each documentation version has its own overview and area sidebars.
 
 All currently published release branches are imported: 26.10, 0.5, 0.4, 0.3, 0.2, and 0.1. The oldest two retain their original Getting started, Overview, and Scenarios organization. Existing `/release-*/` deployments remain available for old bookmarks. Former `/main/...` and `/v26.10/...` URLs redirect to their new documentation or shared Community locations. See [version import notes](docs/version-imports.md).
 

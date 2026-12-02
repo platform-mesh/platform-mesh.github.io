@@ -13,7 +13,7 @@ content/
     chat.md
     ...
   docs/
-    index.md                # Redirect to main documentation
+    index.md                # Symbolic redirect to latest stable documentation
     main/
       index.md              # Documentation overview, not another homepage
       .sidebar.yaml         # Documentation-area navigation
@@ -40,7 +40,7 @@ content/docs/v26.10/concepts/index.md        → /docs/v26.10/concepts/
 
 There are no route rewrites. Adding a Markdown file publishes its page even when it is absent from a sidebar. Do not place private Markdown under `content/`.
 
-The header contains Documentation and Community. The logo links to `/`. From a documentation page, Documentation links to the current version's overview; from shared site pages it links to `/docs/main/`. The Release selector is centered at the top of the documentation sidebar, above Documentation. It appears only under `/docs/<version>/`, never on the homepage or Community pages. On mobile, open the sidebar's Menu to select a release.
+The header contains Documentation and Community. The logo links to `/`. From a documentation page, Documentation links to the current version's overview; from shared site pages it links to the latest stable documentation. The Release selector is centered at the top of the documentation sidebar, above Documentation. It appears only under `/docs/<version>/`, never on the homepage or Community pages. On mobile, open the sidebar's Menu to select a release.
 
 Only `main` and directories matching `v<number>.<number>` inside `content/docs/` are discovered as documentation versions. Each must have an `index.md` documentation overview. Do not use the marketing `home` layout for that page.
 
@@ -96,9 +96,16 @@ Documentation links and release-specific assets use paths relative to their Mark
 ![Architecture diagram](../assets/diagrams/high-level-arch-lgt.svg)
 ```
 
-Keep version-specific links inside their documentation version. A reference to shared Community can leave the version tree, for example `../../../community/` from a tutorial page. Shared Community pages link to development documentation through relative paths such as `../docs/main/tutorials/`.
+Keep version-specific links inside their documentation version. A reference to shared Community can leave the version tree, for example `../../../community/` from a tutorial page. Shared Community pages use `StableDocLink` for version-independent entry links:
 
-The shared homepage's actions link to `./docs/main/tutorials/` and `./docs/main/concepts/`. Do not copy the homepage into a release directory.
+```md
+<StableDocLink path="tutorials/">Tutorials</StableDocLink>
+<StableDocLink path="how-to-guides/install-platform-mesh.html">Install Platform Mesh</StableDocLink>
+```
+
+The component resolves the canonical page URL inside the latest stable version and applies any preview base. Omit `path` to link to that version's overview. Paths are relative to the version root; directory URLs, `.html`, and `.md` filenames are accepted, along with query strings and anchors. Missing target pages fail validation rather than silently linking elsewhere.
+
+Homepage hero actions use `link: latest-stable:tutorials/` or `link: latest-stable:concepts/`. The page-data hook resolves these symbolic values before rendering. Do not copy the shared homepage into a release directory.
 
 Release-specific diagrams, screenshots, and examples belong inside each version's `assets/` directory. VitePress may hash emitted asset filenames; the 1:1 URL convention applies to documentation pages, not generated bundles or images.
 
@@ -149,9 +156,27 @@ redirect: ./install-platform-mesh.md
 Continue to [Install Platform Mesh](./install-platform-mesh.md).
 ```
 
-The build resolves the redirect within `/docs/<version>/` and the deployment base. Version-local redirects cannot escape their version or point at absolute/external URLs. `content/docs/index.md` is outside a version and redirects to `./main/`.
+The build resolves the redirect within `/docs/<version>/` and the deployment base. Version-local redirects cannot escape their version or point at absolute/external URLs. `content/docs/index.md` is outside a version and uses the symbolic latest-stable redirect described below.
 
 Keep fallback links in redirect stubs. Redirect pages and pages with `search: false` are excluded from local search.
+
+## Latest stable defaults
+
+The latest stable release is the numerically highest directory matching `v<number>.<number>` under `content/docs/`. Selection is independent of directory iteration order and excludes `main`, prerelease names, and legacy deployment aliases. At least one stable version must exist; otherwise default-link resolution fails clearly instead of silently choosing development docs.
+
+The documentation entry page does not hardcode a release:
+
+```md
+---
+redirect: latest-stable
+---
+
+Continue to the <StableDocLink>latest stable documentation</StableDocLink>.
+```
+
+The same selection drives shared-page Documentation header links, homepage actions, and `StableDocLink` components. While reading an explicit documentation version, the header preserves that context, including main. Archived compatibility redirects remain pinned to their historical targets.
+
+Copying a new highest numbered release directory is enough to advance these defaults on the next configuration reload/build. There is no separate latest-version list and no virtual `/docs/latest/` route; rendered links and redirects point directly at the discovered canonical version paths. Production and previews use their own source directories, not a possibly stale deployed version list.
 
 ## Local development and builds
 
@@ -196,7 +221,7 @@ npm run build
 npm run test:build
 ```
 
-The copy includes its overview, sidebar metadata, redirect stubs, and release-specific assets, not the marketing homepage or Community. No central version registration is needed. Edit the new overview's title/introduction if desired.
+The copy includes its overview, sidebar metadata, redirect stubs, and release-specific assets, not the marketing homepage or Community. No central version registration is needed; a new highest numbered release automatically becomes the stable default. Edit the new overview's title/introduction if desired.
 
 Edit `content/docs/main/` for development or the relevant released directory for a released version. Apply multi-version fixes to each relevant directory. Copying freezes content and navigation, not the shared theme and toolchain. Broken old content can block the combined build.
 

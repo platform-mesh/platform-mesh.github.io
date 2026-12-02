@@ -7,6 +7,7 @@ import { generateVersions, renderVersions } from '../hack/generate-versions.mjs'
 import { redirectURL } from '../hack/redirects.mjs'
 import { loadLegacyRedirects, writeLegacyRedirects, legacyRedirectsPlugin } from '../hack/legacy-redirects.mjs'
 import { movedPageRedirects } from '../hack/site-redirects.mjs'
+import { stableDocumentationLink } from '../hack/version-paths.mjs'
 
 // Versions are source directories, not build bases. Only PR previews need a
 // deployment prefix; production and local development serve the site at /.
@@ -32,12 +33,17 @@ export default withMermaid({
   ],
 
   transformPageData(pageData) {
+    for (const action of pageData.frontmatter.hero?.actions || []) {
+      if (action.link?.startsWith('latest-stable:')) {
+        action.link = stableDocumentationLink(navigation.versions, action.link.slice('latest-stable:'.length))
+      }
+    }
     const redirect = pageData.frontmatter.redirect
     if (redirect) {
       pageData.frontmatter.search = false
       pageData.frontmatter.head = [
         ...(pageData.frontmatter.head || []),
-        ['meta', { 'http-equiv': 'refresh', content: `0; url=${redirectURL(pageData.relativePath, redirect, base)}` }],
+        ['meta', { 'http-equiv': 'refresh', content: `0; url=${redirectURL(pageData.relativePath, redirect, base, navigation.versions)}` }],
       ]
     }
   },

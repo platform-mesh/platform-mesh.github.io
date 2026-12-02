@@ -3,7 +3,7 @@ title: Documentation
 layout: page
 sidebar: false
 search: false
-redirect: ./main/
+redirect: latest-stable
 ---
 
-Continue to the [development documentation](./main/).
+Continue to the <StableDocLink>latest stable documentation</StableDocLink>.

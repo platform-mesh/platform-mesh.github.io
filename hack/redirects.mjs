@@ -1,7 +1,8 @@
 import { posix } from 'node:path'
-import { isVersionName } from './version-paths.mjs'
+import { isVersionName, stableDocumentationLink } from './version-paths.mjs'
 
-export function redirectURL(relativePath, target, base = '/') {
+export function redirectURL(relativePath, target, base = '/', versions = []) {
+  if (target === 'latest-stable') return base.replace(/\/$/, '') + stableDocumentationLink(versions)
   if (typeof target !== 'string' || !target || target.startsWith('/') || /^[a-z][a-z\d+.-]*:/i.test(target)) {
     throw new Error(`${relativePath}: redirect must be a relative documentation path`)
   }
