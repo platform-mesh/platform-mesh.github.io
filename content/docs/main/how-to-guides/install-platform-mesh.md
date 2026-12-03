@@ -1,10 +1,10 @@
 ---
-title: Install Platform Mesh On Production Cluster
+title: Install Platform Mesh on production cluster
 personas:
   - platform-owner
 ---
 
-# Install Platform Mesh On Production Cluster
+# Install Platform Mesh on production cluster
 
 This guide walks through the declarative Helm installation of Platform Mesh.
 
