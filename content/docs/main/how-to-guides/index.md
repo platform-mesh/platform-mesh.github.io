@@ -9,7 +9,7 @@ How-to guides are task-focused. Use them when you already know what you want to 
 
 ## Set up and run
 
-- [Install Platform Mesh](./install-platform-mesh.md)
+- [Install Platform Mesh on production cluster](./install-platform-mesh.md)
 - [Set up remote deployment](./set-up-remote-deployment.md)
 - [Air-gapped deployment](./install-air-gapped.md)
 
