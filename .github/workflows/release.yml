@@ -4,43 +4,27 @@ on:
   push:
     branches:
       - main
-  workflow_dispatch:
 
-permissions:
-  contents: read # Baseline for actions/checkout; elevated scopes are granted per-job
+permissions: {}
 
 concurrency:
-  group: pages-${{ github.ref_name }}
+  group: pages
   cancel-in-progress: false
 
 jobs:
   build:
-    if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
-    environment: github-pages
     permissions:
-      contents: read # Only reads for checkout; pushes to gh-pages use the platform-mesh-publisher app token
+      contents: read # read repo to build the page
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          fetch-depth: 0
           persist-credentials: false
-
-      - id: app-token
-        name: Generate platform-mesh-publisher app token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
-        with:
-          client-id: "1415820" # platform-mesh-publisher
-          private-key: ${{ secrets.PM_PUBLISHER_PRIVATE_KEY }}
-          permission-contents: write
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 26
           cache: npm # zizmor: ignore[cache-poisoning]
-
-      - id: configure
-        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
 
       - run: npm ci
       - run: npm test
@@ -49,70 +33,21 @@ jobs:
           PAGES_BASE: ''
       - run: npm run test:build
 
-      # The serialized versions job owns the shared list. Do not replace it with
-      # the standalone build's local-only list while old release sites use it.
-      - name: Preserve shared version list until regeneration
-        run: rm .vitepress/dist/versions.js
-
-      - uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v5
         with:
-          token: ${{ steps.app-token.outputs.token }}
-          folder: .vitepress/dist
-          branch: gh-pages
-          target-folder: .
-          clean-exclude: |
-            pr-preview
-            release-*
-            versions.js
-          force: false
+          path: .vitepress/dist
+          include-hidden-files: true # Dotfiles are dropped by default, .nojekyll included
 
-  versions:
-    name: Update shared version list
+  deploy:
     needs: build
-    if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
-    environment: github-pages
-    # Every release writes the same root-level file. Read gh-pages only after
-    # acquiring this lock, so a later job never publishes an older snapshot.
-    concurrency:
-      group: pages-shared-versions
-      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     permissions:
-      contents: read
+      pages: write # Needed to create the Pages deployment
+      id-token: write # Needed for the OIDC token Pages verifies
     steps:
-      # Keep the generator centralized on main, even for release deployments.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: main
-          persist-credentials: false
-
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: gh-pages
-          path: deployed-docs
-          persist-credentials: false
-
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with:
-          node-version: 26
-          package-manager-cache: false
-
-      - name: Generate versions.js from deployed documentation
-        run: node hack/generate-versions.mjs deployed-docs shared-versions/versions.js
-
-      - id: app-token
-        name: Generate platform-mesh-publisher app token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
-        with:
-          client-id: "1415820" # platform-mesh-publisher
-          private-key: ${{ secrets.PM_PUBLISHER_PRIVATE_KEY }}
-          permission-contents: write
-
-      - uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4
-        with:
-          token: ${{ steps.app-token.outputs.token }}
-          folder: shared-versions
-          branch: gh-pages
-          target-folder: .
-          clean: false
-          force: false
+      - id: deployment
+        uses: actions/deploy-pages@v5

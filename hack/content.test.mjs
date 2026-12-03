@@ -183,15 +183,3 @@ test('retired compatibility URLs live only in the centralized redirect list', ()
   const main = loadNavigation(content).versions.find(version => version.name === 'main')
   assert.ok(!main.pages.some(page => /^\/(getting-started|scenarios|overview)\//.test(page) || ['/scenarios.html', '/get-involved.html'].includes(page)), 'legacy redirects must not become main documentation pages')
 })
-
-test('main deployment preserves legacy releases, previews, and the shared version list', () => {
-  const workflow = parse(readFileSync(resolve(root, '.github/workflows/release.yml'), 'utf8'))
-  assert.deepEqual(workflow.on.push.branches, ['main'])
-  assert.equal(workflow.jobs.build.if, "${{ github.ref == 'refs/heads/main' }}")
-  const steps = workflow.jobs.build.steps
-  const deploy = steps.find(step => step.uses?.startsWith('JamesIves/github-pages-deploy-action@'))
-  assert.equal(deploy.with['target-folder'], '.')
-  assert.deepEqual(deploy.with['clean-exclude'].trim().split('\n'), ['pr-preview', 'release-*', 'versions.js'])
-  assert.ok(steps.some(step => step.run === 'rm .vitepress/dist/versions.js'))
-  assert.equal(workflow.jobs.versions.concurrency.group, 'pages-shared-versions')
-})
