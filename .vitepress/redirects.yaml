@@ -1,16 +1,3 @@
-# Pre-0.3 documentation URLs belong to the imported 0.2 documentation.
-# Site-relative targets work in production, local development, and PR previews.
-/getting-started/: /docs/v0.2/getting-started/
-/getting-started/example-msp.html: /docs/v0.2/getting-started/example-msp.html
-/getting-started/next-steps.html: /docs/v0.2/getting-started/next-steps.html
-/getting-started/quick-start.html: /docs/v0.2/getting-started/quick-start.html
-/getting-started/troubleshooting.html: /docs/v0.2/getting-started/troubleshooting.html
-# Preserve bookmarks that included the main deployment prefix as well.
-/main/getting-started/: /docs/v0.2/getting-started/
-/main/getting-started/example-msp.html: /docs/v0.2/getting-started/example-msp.html
-/main/getting-started/next-steps.html: /docs/v0.2/getting-started/next-steps.html
-/main/getting-started/quick-start.html: /docs/v0.2/getting-started/quick-start.html
-/main/getting-started/troubleshooting.html: /docs/v0.2/getting-started/troubleshooting.html
 # Scenarios was retired alongside Getting started in 0.3.
 /scenarios.html: /docs/v0.2/scenarios.html
 /scenarios/: /docs/v0.2/scenarios.html
