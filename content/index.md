@@ -12,7 +12,7 @@ hero:
   actions:
     - theme: brand
       text: Getting Started
-      link: /docs/main/getting-started/
+      link: latest-stable:getting-started/
     - theme: alt
       text: Concepts
       link: latest-stable:concepts/
