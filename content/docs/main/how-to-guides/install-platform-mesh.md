@@ -1,21 +1,18 @@
 ---
-title: Install Platform Mesh
+title: Install Platform Mesh On Production Cluster
 personas:
   - platform-owner
 ---
 
-# Install Platform Mesh
+# Install Platform Mesh On Production Cluster
 
 This guide walks through the declarative Helm installation of Platform Mesh.
-The same charts support production clusters and local Kind clusters; only the
-commands and target-specific Helm values differ.
 
 ## Requirements
 
 ### Software
 
 - `kubectl` and Helm.
-- For local Kind: Docker and `kind`.
 - Outbound access to the OCI registries from which the charts, Platform Mesh
   OCM component, and container images are pulled.
 
@@ -54,13 +51,6 @@ must also expose a `GatewayClass`.
   to the gateway controller's LoadBalancer.
 - A certificate strategy: use the chart-managed private CA, or create the
   `domain-certificate` Secret before installing the operator.
-
-### Local Kind
-
-- Host port `8443` available for the gateway API controller's NodePort `31000`.
-- Sufficient local disk space for the Kind node and Platform Mesh workloads.
-- `portal.localhost` is the recommended base domain; browsers resolve its
-  wildcard subdomains to loopback.
 
 ## How the installation works
 
@@ -149,20 +139,7 @@ merge behavior, see the
 
 ## 1. Prepare the cluster
 
-Start with an existing production cluster or create a local Kind cluster. The
-Kind configuration below maps `127.0.0.1:8443` to NodePort `31000` on the
-gateway controller Service.
-
-For a clean repeat of the Kind procedure, remove only the named test cluster
-first:
-
-```shell
-kind delete cluster --name platform-mesh
-```
-
-Use `portal.localhost` for the Kind `base_domain` below. If you select another
-domain, configure DNS so the base domain, `kcp.api.<base-domain>`,
-`root.kcp.<base-domain>`, and `*.<base-domain>` resolve to `127.0.0.1`.
+Start with an existing production cluster. 
 
 ::: code-group
 
@@ -170,22 +147,6 @@ domain, configure DNS so the base domain, `kcp.api.<base-domain>`,
 kubectl config current-context
 ```
 
-```shell [Kind]
-kind create cluster --name platform-mesh --image kindest/node:v1.35.1 --config=- <<'EOF'
-apiVersion: kind.x-k8s.io/v1alpha4
-kind: Cluster
-networking:
-  apiServerAddress: "127.0.0.1"
-  kubeProxyMode: iptables
-nodes:
-  - role: control-plane
-    extraPortMappings:
-      - containerPort: 31000
-        hostPort: 8443
-        protocol: TCP
-        listenAddress: "127.0.0.1"
-EOF
-```
 
 :::
 
@@ -237,41 +198,8 @@ done
 echo "LoadBalancer address: ${load_balancer_address}"
 ```
 
-```shell [Kind]
-helm upgrade --install platform-mesh-prerequisites \
-  oci://ghcr.io/platform-mesh/helm-charts/platform-mesh-prerequisites \
-  --version 26.11.0 \
-  --namespace platform-mesh-system \
-  --set keycloak-operator.watchNamespaces=platform-mesh-system \
-  --create-namespace \
-  --wait \
-  --timeout 15m
-
-helm upgrade platform-mesh-prerequisites \
-  oci://ghcr.io/platform-mesh/helm-charts/platform-mesh-prerequisites \
-  --version 26.11.0 \
-  --namespace platform-mesh-system \
-  --reset-values \
-  --wait \
-  --timeout 15m \
-  --set keycloak-operator.watchNamespaces=platform-mesh-system \
-  --set traefik.enabled=true \
-  --set traefik.service.type=NodePort \
-  --set traefik.service.spec.type=NodePort \
-  --set traefik.service.spec.clusterIP=10.96.188.4 \
-  --set traefik.ports.websecure.exposedPort=8443 \
-  --set traefik.ports.websecure.nodePort=31000
-```
-
 :::
 
-::: tip Kind: fixed ClusterIP
-The fixed `10.96.188.4` ClusterIP assumes Kind's default Service CIDR and must
-be unused. It makes the Kind profile's in-cluster host aliases deterministic.
-If it conflicts with an existing Service or the cluster uses another Service
-CIDR, choose an unused address in that Service CIDR, then pass the actual
-gateway service ClusterIP to `gateway.clusterIP` in the next step.
-:::
 
 ### Bring your own gateway
 
@@ -287,9 +215,6 @@ landscape. To use your own controller:
    `--set traefik-crds.traefik=false` to skip Traefik's own CRDs.
 2. Point Platform Mesh at that class when installing the operator (step 3):
    `--set gateway.className=<your-gatewayclass>`.
-3. For Kind, configure your gateway controller's NodePort Service to use port
-   `31000` (matching the Kind cluster's host port mapping). Pass its ClusterIP
-   with `--set gateway.clusterIP=<clusterIP>`.
 
 For an Envoy Gateway setup walkthrough, see
 [Running Platform Mesh with Envoy Gateway](https://github.com/platform-mesh/platform-mesh/blob/main/docs/deployment/envoy-gateway-class-example.md).
@@ -367,33 +292,6 @@ helm upgrade --install platform-mesh-operator \
   --timeout 15m
 ```
 
-```shell [Kind]
-base_domain=portal.localhost
-platform_mesh_version=26.11.0
-self_signed_certificates=true
-gateway_class_name=traefik
-gateway_cluster_ip="$(kubectl -n platform-mesh-system get svc platform-mesh-prerequisites-traefik -o jsonpath='{.spec.clusterIP}')"
-test -n "${base_domain:-}"
-test -n "${platform_mesh_version:-}"
-test -n "${gateway_cluster_ip:-}"
-
-helm upgrade --install platform-mesh-operator \
-  oci://ghcr.io/platform-mesh/helm-charts/platform-mesh-operator \
-  --version 26.11.0 \
-  --namespace platform-mesh-system \
-  --set ocm.enabled=true \
-  --set ocm.profile=kind \
-  --set gateway.className="${gateway_class_name}" \
-  --set gateway.baseDomain="${base_domain}" \
-  --set gateway.port=8443 \
-  --set gateway.clusterIP="${gateway_cluster_ip}" \
-  --set kcp.frontProxyPort=8443 \
-  --set certificates.selfSigned.enabled="${self_signed_certificates}" \
-  --set-string ocm.version="${platform_mesh_version}" \
-  --wait \
-  --timeout 15m
-```
-
 :::
 
 ## 4. Wait for Platform Mesh
@@ -463,7 +361,7 @@ After reinstalling, the generated CA changes. Remove the old one first, for
 example `certutil -d sql:$HOME/.pki/nssdb -D -n platform-mesh-domain-ca`, then
 import the new file.
 
-Open the Platform Mesh endpoint. For production: `https://${base_domain}`. For Kind: `https://${base_domain}:8443`.
+Open the Platform Mesh endpoint: `https://${base_domain}`.
 
 ## Related
 
