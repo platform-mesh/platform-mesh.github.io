@@ -96,6 +96,16 @@ img[src='/search.png'] {
 }
 
 
+/* Keep nested sidebar group headings as bold as top-level groups. */
+.VPSidebar .VPSidebarItem > .item > .text {
+  font-weight: 700;
+}
+
+/* Give nested headings more contrast than links without competing with sections. */
+.VPSidebar .VPSidebarItem:not(.level-0) > .item > .text {
+  color: color-mix(in srgb, var(--vp-c-text-1) 65%, var(--vp-c-text-2));
+}
+
 /* Wrap the text in the right-hand sidebar */
 .VPDocAsideOutline .outline-link {
     white-space: normal !important;

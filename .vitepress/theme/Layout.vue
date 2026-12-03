@@ -1,7 +1,7 @@
 <template>
   <Layout>
-    <!-- Add version selector to the navigation bar -->
-    <template #nav-bar-content-after>
+    <!-- Keep version selection with the documentation sidebar navigation. -->
+    <template #sidebar-nav-before>
       <VersionSelector />
     </template>
 

@@ -1,562 +1,260 @@
-# Documentation Versioning - How-To Guide
+# Documentation and deployment guide
 
-This guide explains how to use the versioning system for Platform Mesh documentation, including local testing and GitHub deployment.
+## Shared site and versioned documentation
 
-## Overview
+The homepage and Community are version-independent. Documentation versions live under `content/docs/`:
 
-The documentation uses a **branch-based versioning system**:
-- `main` branch → Deployed to `/main/` (latest development docs)
-- `release-*` branches → Deployed to `/release-X.Y/` (stable release docs)
-- PR previews → Deployed to `/pr-preview/pr-{number}/` (unchanged)
-
-Each version is independently deployable and maintains its own content while sharing the same VitePress theme and configuration.
-
-## Local Testing
-
-### Quick Test (Single Version)
-
-Test one version at a time to verify builds work correctly:
-
-```bash
-# Test main version
-DOCS_VERSION=main npm run build
-npm run preview
-# Open: http://localhost:4173/main/
+```text
+content/
+  index.md                  # Shared marketing homepage
+  community/
+    .sidebar.yaml
+    index.md
+    chat.md
+    ...
+  docs/
+    index.md                # Symbolic redirect to latest stable documentation
+    main/
+      index.md              # Documentation overview, not another homepage
+      .sidebar.yaml         # Documentation-area navigation
+      concepts/
+        .sidebar.yaml
+        architecture.md
+      assets/
+        diagrams/
+        img/
+      ...
+    v26.10/
+      ...
+  public/                   # Shared branding assets
 ```
 
-```bash
-# Test release version
-DOCS_VERSION=release-0.2 npm run build
-npm run preview
-# Open: http://localhost:4173/release-0.2/
+VitePress uses `content/` as its source root. Public page paths follow the filesystem, with `.md` converted to `.html` and `index.md` accessible through its directory URL:
+
+```text
+content/index.md                            → /
+content/community/index.md                  → /community/
+content/docs/main/concepts/architecture.md  → /docs/main/concepts/architecture.html
+content/docs/v26.10/concepts/index.md        → /docs/v26.10/concepts/
 ```
 
-**What to check:**
-- ✅ Page loads without errors
-- ✅ All styling looks correct
-- ✅ Version selector dropdown appears in navigation
-- ✅ Navigation links work properly
-- ✅ Images and assets load
+There are no route rewrites. Adding a Markdown file publishes its page even when it is absent from a sidebar. Do not place private Markdown under `content/`.
 
-**Limitation:** Version switching won't work because only one version exists in the build output at a time.
+The header contains Documentation and Community. The logo links to `/`. From a documentation page, Documentation links to the current version's overview; from shared site pages it links to the latest stable documentation. The Release selector is centered at the top of the documentation sidebar, above Documentation. It appears only under `/docs/<version>/`, never on the homepage or Community pages. On mobile, open the sidebar's Menu to select a release.
 
-### Full Test (Version Switching)
+Only `main` and directories matching `v<number>.<number>` inside `content/docs/` are discovered as documentation versions. Each must have an `index.md` documentation overview. Do not use the marketing `home` layout for that page.
 
-Test the complete version switching functionality:
+## Sidebar configuration
 
-```bash
-# 1. Build main version
-DOCS_VERSION=main npm run build
-mkdir -p test-deploy/main
-cp -r .vitepress/dist/* test-deploy/main/
+Each documentation area maintains an ordered `.sidebar.yaml` with filenames and optional named groups:
 
-# 2. Build release-0.2 version
-DOCS_VERSION=release-0.2 npm run build
-mkdir -p test-deploy/release-0.2
-cp -r .vitepress/dist/* test-deploy/release-0.2/
-
-# 3. Serve both versions
-cd test-deploy
-python3 -m http.server 8080
+```yaml
+- Foundations:
+  - architecture.md
+  - Personas:
+    - personas/index.md
+    - personas/platform-owner.md
 ```
 
-**Open in browser:**
-- `http://localhost:8080/main/` - Main version
-- `http://localhost:8080/release-0.2/` - Release version
+Article labels come from frontmatter, not YAML:
 
-**What to check:**
-- ✅ Both URLs load correctly
-- ✅ Version selector shows all versions
-- ✅ Switching versions works (dropdown navigates to different version)
-- ✅ Current version is highlighted in dropdown
-- ✅ Switching preserves current page path (e.g., `/main/overview/` → `/release-0.2/overview/`)
-
-**Cleanup after testing:**
-```bash
-cd ..
-rm -rf test-deploy/
+```yaml
+---
+title: Platform Mesh architecture
+navTitle: Architecture
+---
 ```
 
-### Development Server
+`navTitle` is optional and falls back to `title`. Headings and filenames are not fallback labels. Each group maps a single non-empty heading to a non-empty list. Groups are expanded by default; nesting is limited to six levels, counting groups and pages, to match VitePress.
 
-For actively developing documentation content:
+Paths are relative to the sidebar file, even inside groups. They must stay inside its area. Missing files, duplicate entries across groups, malformed YAML, and missing titles fail validation. Unlisted pages remain published and linkable.
 
-```bash
+A subdirectory can have its own sidebar; VitePress uses the most specific matching area. The version-root `.sidebar.yaml` is special: its navigation is also prepended to each area sidebar, keeping Tutorials, How-to guides, Concepts, and Reference reachable without putting them in the global header. Its filenames and page frontmatter control the labels and order:
+
+```yaml
+- Documentation:
+  - index.md
+  - tutorials/index.md
+  - how-to-guides/index.md
+  - concepts/index.md
+  - reference/index.md
+```
+
+Releases 0.1 and 0.2 keep their original Getting started, Overview, and Scenarios sections rather than the four Diátaxis areas. Their root YAML describes those historical sections; the loader does not impose a modern structure.
+
+Shared Community navigation lives in `content/community/.sidebar.yaml` and is loaded only once. YAML grouping does not change page URLs.
+
+During development, changing sidebar order, navigation titles, or the set of Markdown pages reloads the configuration automatically.
+
+## Portable links and assets
+
+Documentation links and release-specific assets use paths relative to their Markdown file:
+
+```md
+[Architecture](./architecture.md)
+[Portal reference](../reference/components/portal.md)
+![Architecture diagram](../assets/diagrams/high-level-arch-lgt.svg)
+```
+
+Keep version-specific links inside their documentation version. A reference to shared Community can leave the version tree, for example `../../../community/` from a tutorial page. Shared Community pages use `StableDocLink` for version-independent entry links:
+
+```md
+<StableDocLink path="tutorials/">Tutorials</StableDocLink>
+<StableDocLink path="how-to-guides/install-platform-mesh.html">Install Platform Mesh</StableDocLink>
+```
+
+The component resolves the canonical page URL inside the latest stable version and applies any preview base. Omit `path` to link to that version's overview. Paths are relative to the version root; directory URLs, `.html`, and `.md` filenames are accepted, along with query strings and anchors. Missing target pages fail validation rather than silently linking elsewhere.
+
+Homepage hero actions use `link: latest-stable:tutorials/` or `link: latest-stable:concepts/`. The page-data hook resolves these symbolic values before rendering. Do not copy the shared homepage into a release directory.
+
+Release-specific diagrams, screenshots, and examples belong inside each version's `assets/` directory. VitePress may hash emitted asset filenames; the 1:1 URL convention applies to documentation pages, not generated bundles or images.
+
+`content/public/` contains deliberately shared assets such as logos and the favicon. Theme components must use `withBase()` when referencing them so preview prefixes work.
+
+## Redirects and old URLs
+
+### Centralized legacy redirects
+
+Pre-0.3 compatibility URLs live in `.vitepress/redirects.yaml`:
+
+```yaml
+/getting-started/: /docs/v0.2/getting-started/
+/getting-started/quick-start.html: /docs/v0.2/getting-started/quick-start.html
+```
+
+Getting started, Scenarios, and Overview are preserved as genuine documentation in 0.1 and 0.2, but are no longer source areas in 0.3 and later. Their old unversioned root and `/main/` URLs point to the imported `/docs/v0.2/` pages. Get involved points to the shared Community page. These redirects now work entirely inside local and PR-preview builds; none requires the external legacy deployment.
+
+This is a custom integration, not a native VitePress redirect setting. Source paths start with `/` and end in `/` or `.html`. Destinations are HTTPS URLs or absolute site paths; site paths receive the preview base. Directory sources generate `index.html`, also serving explicit index URLs.
+
+The development server serves HTTP 302 redirects and reads YAML changes immediately. Static builds generate standalone HTML with JavaScript `location.replace`, meta refresh, and a visible fallback link. JavaScript preserves query strings and anchors unless the destination specifies its own. GitHub Pages cannot configure real HTTP 301/302 responses for these routes.
+
+### Compatibility with the former all-versioned layout
+
+`hack/site-redirects.mjs` derives compatibility redirects from the discovered versions and shared Community pages:
+
+```text
+/main/concepts/architecture.html   → /docs/main/concepts/architecture.html
+/v26.10/tutorials/                 → /docs/v26.10/tutorials/
+/main/community/                  → /community/
+/v26.10/community/talks.html       → /community/talks.html
+```
+
+Former version roots such as `/main/` lead to the corresponding documentation overview. These are compatibility stubs only; canonical URLs still map directly to source files. They are not Markdown pages or search results. The same redirect machinery serves them in development and builds them for production.
+
+Both kinds of compatibility redirects fail rather than overwrite a real built page. Existing `/release-*/` deployments are preserved, not redirected by this layout change.
+
+### Version-local redirect stubs
+
+For renamed pages within a documentation version, retain a small Markdown stub:
+
+```md
+---
+title: Old installation guide
+redirect: ./install-platform-mesh.md
+---
+
+Continue to [Install Platform Mesh](./install-platform-mesh.md).
+```
+
+The build resolves the redirect within `/docs/<version>/` and the deployment base. Version-local redirects cannot escape their version or point at absolute/external URLs. `content/docs/index.md` is outside a version and uses the symbolic latest-stable redirect described below.
+
+Keep fallback links in redirect stubs. Redirect pages and pages with `search: false` are excluded from local search.
+
+## Latest stable defaults
+
+The latest stable release is the numerically highest directory matching `v<number>.<number>` under `content/docs/`. Selection is independent of directory iteration order and excludes `main`, prerelease names, and legacy deployment aliases. At least one stable version must exist; otherwise default-link resolution fails clearly instead of silently choosing development docs.
+
+The documentation entry page does not hardcode a release:
+
+```md
+---
+redirect: latest-stable
+---
+
+Continue to the <StableDocLink>latest stable documentation</StableDocLink>.
+```
+
+The same selection drives shared-page Documentation header links, homepage actions, and `StableDocLink` components. While reading an explicit documentation version, the header preserves that context, including main. Archived compatibility redirects remain pinned to their historical targets.
+
+Copying a new highest numbered release directory is enough to advance these defaults on the next configuration reload/build. There is no separate latest-version list and no virtual `/docs/latest/` route; rendered links and redirects point directly at the discovered canonical version paths. Production and previews use their own source directories, not a possibly stale deployed version list.
+
+## Local development and builds
+
+Use a current Node.js version. CI uses Node.js 26.
+
+```sh
+npm ci
+npm test
 npm run dev
-# Open: http://localhost:5173/
 ```
 
-**Note:** The dev server doesn't use versioned paths. Use this for:
-- Writing and previewing content
-- Testing theme changes
-- Rapid iteration on markdown files
+Open `http://localhost:5173/`, `/community/`, `/docs/main/`, or `/docs/v26.10/`. All versions share one server.
 
-For version-specific testing, always use the build + preview method.
+For production output:
 
-## GitHub Deployment
-
-### Initial Setup (One-Time)
-
-The versioning system is already configured. The GitHub Actions workflow (`.github/workflows/pages.yaml`) handles:
-- Building documentation for version branches
-- Deploying to GitHub Pages
-- Managing PR previews
-
-**Prerequisites:**
-- GitHub Pages must be enabled (Settings → Pages)
-- Deploy from `gh-pages` branch
-- Workflow has `contents: write` permission
-
-### Deploying Main Branch
-
-Pushing to `main` automatically deploys the latest docs:
-
-```bash
-# Make changes to documentation
-git checkout main
-# ... edit markdown files ...
-git add .
-git commit -m "Update documentation"
-git push origin main
-```
-
-**What happens:**
-1. GitHub Actions workflow triggers
-2. Builds with `DOCS_VERSION=main`
-3. Deploys to `gh-pages` branch under `/main/` directory
-4. Available at: `https://platform-mesh.github.io/main/`
-
-**Monitor deployment:**
-- Go to repository → **Actions** tab
-- Click on the running workflow
-- Wait for ✅ completion (typically 1-2 minutes)
-- Check deployment at your GitHub Pages URL
-
-### Creating a Release Branch
-
-When you're ready to create a stable release version:
-
-```bash
-# 1. Start from latest main
-git checkout main
-git pull origin main
-
-# 2. Create release branch (use pattern: release-X.Y)
-git checkout -b release-0.2
-
-# 3. Push to GitHub
-git push -u origin release-0.2
-```
-
-**What happens:**
-1. GitHub Actions workflow automatically triggers (matches `release-*` pattern)
-2. Extracts version from branch name: `release-0.2`
-3. Builds with `DOCS_VERSION=release-0.2`
-4. Deploys to `gh-pages` branch under `/release-0.2/` directory
-5. Available at: `https://platform-mesh.github.io/release-0.2/`
-
-**Verify deployment:**
-1. Check **Actions** tab for workflow run
-2. Wait for completion
-3. Visit `https://platform-mesh.github.io/release-0.2/`
-4. Verify content is correct
-
-### Updating the Version Selector
-
-No manual version-list updates are needed. Every successful documentation deployment
-runs a serialized `versions` job in `.github/workflows/release.yml`. It checks out
-`gh-pages`, discovers deployed `main/` and `release-X.Y/` directories containing an
-`index.html`, and publishes a single `/versions.js` at the site root. Releases are
-sorted numerically, newest first, with main at the top. A branch without a deployed
-site is not advertised.
-
-Every documentation build includes this shared script synchronously in `<head>`,
-before Vue initializes the dropdown. It is intentionally loaded from `/versions.js`,
-not from the release's base path. Old releases therefore see newly deployed versions
-without being rebuilt. Browser/GitHub Pages caching may briefly delay updates.
-If the script is unavailable, the dropdown falls back to main and the current release.
-PR previews continue to hide the selector.
-
-The generator lives in `hack/generate-versions.mjs` and is always loaded from main
-by the deployment job. It retains `rootOnly` navigation for releases 0.1 and 0.2.
-Run its tests with `npm test`.
-
-Both publishing jobs use the `github-pages` GitHub environment. In repository
-**Settings → Environments → github-pages**, ensure the deployment branch policy
-allows `main` and `release-*` before deploying these workflow changes to release
-branches. Environment policies apply to the workflow's source branch, even though
-it publishes files to `gh-pages`.
-
-**Local testing:** a single-version VitePress server does not have the root-level
-shared script; a 404 for `/versions.js` is expected and exercises the fallback.
-To test the full dropdown with the multi-version `test-deploy/` setup above, generate
-the shared script before serving that directory:
-
-```bash
-node hack/generate-versions.mjs test-deploy test-deploy/versions.js
-```
-
-You can use the same command with a local checkout of `gh-pages` as the first argument.
-
-### Updating Release Documentation
-
-To fix or update a specific release version:
-
-```bash
-# 1. Checkout the release branch
-git checkout release-0.2
-
-# 2. Make changes
-# ... edit markdown files ...
-
-# 3. Commit and push
-git add .
-git commit -m "Fix typo in release-0.2 docs"
-git push origin release-0.2
-```
-
-**What happens:**
-- Workflow triggers automatically
-- Rebuilds only the `release-0.2` version
-- Redeploys to `/release-0.2/` (overwrites previous deployment)
-- Other versions (main, release-0.3, etc.) are unaffected
-
-## Pull Request Previews
-
-PR previews continue to work as before, completely independent of versioning.
-
-### How It Works
-
-When you open a PR to `main`:
-
-```bash
-# 1. Create a feature branch
-git checkout -b feature/my-changes
-# ... make changes ...
-git add .
-git commit -m "Add new feature documentation"
-git push origin feature/my-changes
-
-# 2. Open PR on GitHub
-# Go to repository → Pull Requests → New Pull Request
-```
-
-**What happens:**
-1. Workflow triggers on PR events (opened, synchronized)
-2. Builds with `PAGES_BASE=pr-preview/pr-{number}` (NOT `DOCS_VERSION`)
-3. Deploys to `/pr-preview/pr-{number}/` on `gh-pages` branch
-4. Bot comments on PR with preview URL
-
-**Preview URL:**
-`https://platform-mesh.github.io/pr-preview/pr-{number}/`
-
-**Verify PR preview:**
-1. Open the PR on GitHub
-2. Wait for workflow to complete
-3. Click the preview URL in the bot comment
-4. Review your changes before merging
-
-### PR Preview vs Versioning
-
-**Key differences:**
-
-| Feature | PR Preview | Version Branches |
-|---------|------------|------------------|
-| Trigger | Pull request events | Push to main/release-* |
-| Environment Variable | `PAGES_BASE` | `DOCS_VERSION` |
-| Base Path | `/pr-preview/pr-{number}/` | `/main/` or `/release-X.Y/` |
-| Persistence | Deleted when PR closes | Permanent until branch deleted |
-| Purpose | Review changes | Stable documentation |
-
-**They coexist without conflict:**
-- PR previews use `PAGES_BASE` environment variable
-- Version branches use `DOCS_VERSION` environment variable
-- VitePress config checks `DOCS_VERSION` first, then `PAGES_BASE`
-- Different concurrency groups prevent deployment conflicts
-
-### Testing PR Previews
-
-To verify PR preview functionality still works:
-
-```bash
-# 1. Create a test branch
-git checkout -b test-pr-preview
-echo "# Test PR Preview" >> test-file.md
-git add test-file.md
-git commit -m "Test PR preview deployment"
-git push origin test-pr-preview
-
-# 2. Open PR on GitHub
-
-# 3. Wait for workflow and check preview URL
-
-# 4. Verify preview works, then close PR
-```
-
-## Troubleshooting
-
-### Build Fails Locally
-
-**Problem:** `npm run build` fails with errors
-
-**Solutions:**
-1. Clear VitePress cache:
-   ```bash
-   rm -rf .vitepress/cache .vitepress/dist
-   npm run build
-   ```
-
-2. Reinstall dependencies:
-   ```bash
-   rm -rf node_modules package-lock.json
-   npm install
-   npm run build
-   ```
-
-3. Check for syntax errors in Vue components or config files
-
-### Version Selector Not Showing
-
-**Problem:** Dropdown doesn't appear in navigation
-
-**Check:**
-1. Verify `Layout.vue` is being used:
-   ```bash
-   cat .vitepress/theme/index.js
-   # Should show: ...DefaultTheme, Layout,
-   ```
-
-2. Check browser console for JavaScript errors
-
-3. Rebuild:
-   ```bash
-   DOCS_VERSION=main npm run build
-   npm run preview
-   ```
-
-### Version Switching Shows 404
-
-**Problem:** Clicking version in dropdown shows "Page Not Found"
-
-**Local testing:**
-- You need BOTH versions deployed to `test-deploy/` directory
-- Follow "Full Test (Version Switching)" steps exactly
-
-**On GitHub:**
-- Verify both branches have been deployed
-- Check Actions tab for successful deployments
-- Verify URLs work independently:
-  - `https://platform-mesh.github.io/main/`
-  - `https://platform-mesh.github.io/release-0.2/`
-
-### Workflow Not Triggering
-
-**Problem:** Push to branch doesn't trigger workflow
-
-**Check:**
-1. Branch name matches pattern:
-   - ✅ `main` - triggers
-   - ✅ `release-0.2` - triggers (matches `release-*`)
-   - ✅ `release-1.0` - triggers
-   - ❌ `rel-0.2` - doesn't match pattern
-   - ❌ `v0.2` - doesn't match pattern
-
-2. Workflow file is on the branch:
-   ```bash
-   git checkout <branch>
-   ls .github/workflows/pages.yaml
-   ```
-
-3. Check Actions tab for errors or disabled workflows
-
-### PR Preview Not Deploying
-
-**Problem:** PR preview workflow runs but doesn't deploy
-
-**Check:**
-1. PR is from same repository (not a fork):
-   - Workflow has `!github.event.pull_request.head.repo.fork` check
-   - Fork PRs won't deploy for security reasons
-
-2. Check workflow run logs in Actions tab
-
-3. Verify `pr-preview` directory not in `.gitignore`
-
-### Assets Not Loading (404s)
-
-**Problem:** Images or CSS not loading, showing 404 errors
-
-**Cause:** Base path mismatch
-
-**Check:**
-1. Build was done with correct `DOCS_VERSION`:
-   ```bash
-   DOCS_VERSION=main npm run build
-   ```
-
-2. Serving from correct path:
-   - `http://localhost:4173/main/` (not `http://localhost:4173/`)
-
-3. Markdown image paths are relative or use proper base path
-
-### Styles Broken After Update
-
-**Problem:** Site loads but styling is completely wrong
-
-**Check:**
-1. Theme export structure in `.vitepress/theme/index.js`:
-   ```javascript
-   export default {
-     ...DefaultTheme,  // Must spread DefaultTheme
-     Layout,
-   }
-   ```
-
-2. Custom CSS is imported:
-   ```javascript
-   import './custom.css'
-   ```
-
-3. Clear cache and rebuild:
-   ```bash
-   rm -rf .vitepress/cache
-   npm run build
-   ```
-
-## Workflow Reference
-
-### GitHub Actions Environment Variables
-
-The workflow automatically sets these based on context:
-
-| Branch | `DOCS_VERSION` | `PAGES_BASE` | Deploy Path |
-|--------|----------------|--------------|-------------|
-| `main` | `main` | (empty) | `/main/` |
-| `release-0.2` | `release-0.2` | (empty) | `/release-0.2/` |
-| PR to main | (empty) | `pr-preview/pr-{number}` | `/pr-preview/pr-{number}/` |
-
-### Concurrency Groups
-
-Deployments use separate concurrency groups to prevent conflicts:
-
-- Main: `pages-main`
-- Release branches: `pages-release-0.2`, `pages-release-0.3`, etc.
-- PR previews: `pages-preview-123`, `pages-preview-456`, etc.
-
-This allows:
-- Multiple versions to deploy simultaneously
-- PR previews to deploy while version deploys are running
-- No race conditions or overwriting
-
-### Manual Workflow Trigger
-
-You can manually trigger deployment from Actions tab:
-
-1. Go to repository → **Actions**
-2. Select "pages" workflow
-3. Click **Run workflow**
-4. Select branch to deploy
-5. Click **Run workflow** button
-
-Useful for:
-- Redeploying after GitHub Pages issues
-- Testing workflow changes
-- Forcing a rebuild without code changes
-
-## Best Practices
-
-### Version Naming
-
-Use consistent naming for release branches:
-- ✅ `release-0.2`, `release-0.3`, `release-1.0`
-- ✅ `release-2024.1`, `release-2024.2`
-- ❌ `v0.2`, `0.2`, `rel-0.2` (won't trigger workflow)
-
-### When to Create Release Branches
-
-Create a release branch when:
-- Major feature is complete and stable
-- Ready to freeze documentation for a release
-- Need to maintain docs for older versions
-- Creating a new product version
-
-Don't create release branches for:
-- Every commit or small change
-- Work-in-progress features
-- Experimental documentation
-
-### Maintaining Multiple Versions
-
-**Update all versions** for:
-- Critical bug fixes
-- Security updates
-- Broken links or errors
-
-**Update only specific versions** for:
-- Version-specific features
-- Deprecated functionality (remove from new versions)
-- Different behavior between versions
-
-**Example workflow:**
-```bash
-# Fix critical typo in all versions
-git checkout main
-# ... fix typo ...
-git commit -m "Fix critical typo"
-git push origin main
-
-# Cherry-pick to release branches
-git checkout release-0.2
-git cherry-pick <commit-hash>
-git push origin release-0.2
-
-git checkout release-0.3
-git cherry-pick <commit-hash>
-git push origin release-0.3
-```
-
-### Version Selector Management
-
-The shared `/versions.js` is regenerated automatically after each documentation
-deployment. Do not edit the generated file or maintain per-branch version lists.
-
-**Remove old versions:**
-1. Delete the source branch if it is no longer needed.
-2. Delete its deployed directory (for example `release-0.1/`) from `gh-pages`.
-3. Run the release workflow on main to regenerate `/versions.js`.
-
-Deleting only a source branch does not unpublish its documentation or remove it
-from the dropdown. The deployed directories are the source of truth.
-
-### Testing Before Merging
-
-Always test locally before pushing:
-
-```bash
-# 1. Build and test locally
-DOCS_VERSION=main npm run build
+```sh
+npm run build
+npm run test:build
 npm run preview
-
-# 2. Check for issues
-# - Broken links
-# - Missing images
-# - Formatting problems
-
-# 3. If good, push to GitHub
-git push origin main
 ```
 
-## Summary
+Output is written to `.vitepress/dist/`, including `versions.js`, `install.sh`, `llms.txt`, and `.nojekyll`. The build verifier checks local links, redirects, deployment prefixes, regular and lean page bundles, compatibility outputs, and required root files.
 
-**Local Testing:**
-- Quick: `DOCS_VERSION=main npm run build && npm run preview`
-- Full: Build both versions to `test-deploy/`, serve with `python3 -m http.server`
+Only PR previews use a deployment prefix:
 
-**GitHub Deployment:**
-- Main: Push to `main` → deploys to `/main/`
-- Release: Push to `release-X.Y` → deploys to `/release-X.Y/`
-- PR Preview: Open PR → deploys to `/pr-preview/pr-{number}/`
+```sh
+PAGES_BASE=pr-preview/pr-123 npm run build
+PAGES_BASE=pr-preview/pr-123 npm run test:build
+PAGES_BASE=pr-preview/pr-123 npm run preview
+```
 
-**All three coexist independently without conflicts!**
+Open `http://localhost:4173/pr-preview/pr-123/` or its `/docs/main/` path. `DOCS_VERSION` is not used. The PR workflow builds and verifies preview output but does not publish it or post a preview link.
 
-For questions or issues, check the troubleshooting section or review workflow logs in the Actions tab.
+## Creating and maintaining releases
+
+Choose a name that does not exist, then copy only the documentation tree:
+
+```sh
+cp -ar content/docs/main content/docs/v26.11
+npm test
+npm run build
+npm run test:build
+```
+
+The copy includes its overview, sidebar metadata, redirect stubs, and release-specific assets, not the marketing homepage or Community. No central version registration is needed; a new highest numbered release automatically becomes the stable default. Edit the new overview's title/introduction if desired.
+
+Edit `content/docs/main/` for development or the relevant released directory for a released version. Apply multi-version fixes to each relevant directory. Copying freezes content and navigation, not the shared theme and toolchain. Broken old content can block the combined build.
+
+Search currently uses one combined index for shared content and all imported docs versions. Selecting a version does not filter results. Release-scoped search remains a separate enhancement.
+
+## GitHub Pages deployment
+
+`.github/workflows/release.yml` builds on pushes to main and manual dispatch on main, then publishes `.vitepress/dist/` at the root of `gh-pages`. GitHub Pages should deploy that branch at `/ (root)` using the existing publishing app token and github-pages environment.
+
+Cleanup preserves existing `release-*` deployments, PR previews, and `/versions.js` until its serialized regeneration. The pinned deployment action also preserves `CNAME` and `.nojekyll` when absent from source. A local rsync test covers preservation and removal of obsolete combined-site files.
+
+The build emits `.nojekyll` to prevent leftover Markdown becoming an unstyled second site. `content/index.md` is the sole root homepage source. Root scripts are copied into the same build rather than deployed separately.
+
+### Shared version list and legacy deployments
+
+The theme embeds local version names, documentation root paths, and page lists. Standalone builds and PR previews do not depend on production's shared version list.
+
+Production additionally loads `/versions.js`. The serialized `versions` job scans `/docs/main/`, `/docs/vXX.YY/`, and root-level legacy deployments on `gh-pages`. It uses the existing `pages-shared-versions` concurrency group and reads deployments after acquiring the lock. Main's site sync does not replace the shared list with its local-only list.
+
+The list keeps `name`, `label`, and optional `rootOnly`, adding a `path` field for the documentation root. Old deployed selectors ignore that extra field and follow the old root aliases, which now redirect into `/docs/`. Imported versions suppress duplicate `release-XX.YY` options; the legacy deployment itself remains intact.
+
+Switching versions preserves matching documentation pages and falls back to the target documentation overview when a page is absent. The imported 0.1 and 0.2 page lists allow matching-page switching between those historical versions as well. If a legacy deployment without a built page list is ever offered, its target is checked before navigation. The shared list retains root-only flags on the oldest release options for frozen clients that cannot check missing pages. The current selector overrides those flags with built-in full page data, preserving matching-page switching between imported 0.1 and 0.2.
+
+PR previews use only their own version list and keep site navigation, version switching, and centralized compatibility redirects inside their base.
+
+All currently published release branches are imported: 26.10 and 0.1 through 0.5. Existing legacy deployments remain untouched, but duplicate legacy options are hidden in favor of the imports. Source commits and adaptations are recorded in [version import notes](../docs/version-imports.md).
+
+## Toolchain compatibility
+
+VitePress 1.6.4 uses Rollup-style page-bundle generation. The former Vite 8 override omitted lean bundles despite reporting success. The current patched Vite 6.4.6 override is verified with builds and browser navigation. Keep `npm run test:build` in CI when updating dependencies.
+
+## Related
+
+- [Deployment verification](verify-deployment.md)
+- [Contributor instructions](../README.md)
+- [Writing style](../STYLE.md)

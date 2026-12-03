@@ -1,0 +1,14 @@
+- Set up and run:
+  - install-platform-mesh.md
+  - set-up-remote-deployment.md
+  - install-air-gapped.md
+- Platform operators:
+  - onboard-organization.md
+  - onboard-managed-service.md
+- Access local services:
+  - access-keycloak.md
+  - access-openfga.md
+  - access-kcp-admin.md
+  - access-observability.md
+- Operate the local setup:
+  - troubleshoot-local-setup.md

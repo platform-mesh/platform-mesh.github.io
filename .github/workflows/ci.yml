@@ -4,12 +4,10 @@ on:
   pull_request:
     branches:
       - main
-      - 'release-*'
     types:
       - opened
       - reopened
       - synchronize
-      - closed
 
 permissions: {}
 
@@ -21,8 +19,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     permissions:
-      contents: read # Only reads for checkout; gh-pages push and PR comment use the platform-mesh-publisher app token
-      pull-requests: write # pr-preview-action posts the preview link comment
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -34,15 +31,13 @@ jobs:
           node-version: 26
           cache: npm
 
-      - id: set-version
-        name: Set documentation version
-        run: echo "version=" >> $GITHUB_OUTPUT
-
       - run: npm ci
       - run: npm test
       - name: Lint install.sh
         run: shellcheck install.sh
       - run: npm run build
         env:
-          DOCS_VERSION: ${{ steps.set-version.outputs.version }}
+          PAGES_BASE: ${{ format('pr-preview/pr-{0}', github.event.pull_request.number) }}
+      - run: npm run test:build
+        env:
           PAGES_BASE: ${{ format('pr-preview/pr-{0}', github.event.pull_request.number) }}

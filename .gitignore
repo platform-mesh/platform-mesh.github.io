@@ -1,7 +1,7 @@
 /node_modules/
 /.vitepress/cache/
 /.vitepress/dist/
-public/.DS_Store
+content/public/.DS_Store
 .DS_Store
 CLAUDE.md
 .claude/

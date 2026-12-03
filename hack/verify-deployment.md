@@ -1,385 +1,146 @@
-# Verifying GitHub Pages Deployment
+# Verify documentation deployment
 
-After pushing to GitHub, here's how to verify the versioning deployment worked correctly:
+## Local checks before publication
 
-## 1. Check Workflow Execution
-
-1. Go to your repository on GitHub
-2. Click **Actions** tab
-3. Find the workflow run for your push
-4. Click on it to see details
-5. Verify all steps completed successfully (green checkmarks)
-
-Look for these steps:
-- ✅ Checkout code
-- ✅ Setup Node.js
-- ✅ npm ci
-- ✅ npm run build (with DOCS_VERSION set)
-- ✅ Deploy to GitHub Pages
-
-## 2. Inspect the gh-pages Branch
-
-### Via GitHub Web Interface
-
-1. Go to your repository
-2. Click the branch dropdown (usually shows "main")
-3. Select `gh-pages` branch
-4. You should see directory structure like:
-
-```
-gh-pages (branch)
-├── main/
-│   ├── index.html
-│   ├── assets/
-│   │   ├── app.xxx.js
-│   │   ├── chunks/
-│   │   └── ...
-│   ├── overview/
-│   ├── scenarios/
-│   └── ...
-├── release-0.2/
-│   ├── index.html
-│   ├── assets/
-│   └── ...
-└── pr-preview/  (if PRs exist)
+```sh
+npm ci
+npm test
+npm run build
+npm run test:build
+npm run preview
 ```
 
-### Via Git Locally
+Open `http://localhost:4173/` and verify:
 
-```bash
-# Fetch the gh-pages branch
-git fetch origin gh-pages
+- [ ] The shared homepage renders at `/` without redirecting.
+- [ ] The logo links to `/` from every area.
+- [ ] The header menu contains only Documentation and Community, in addition to the existing GitHub link.
+- [ ] No version selector appears on the homepage or Community pages.
+- [ ] `/community/` has one shared sidebar and its links work.
+- [ ] `/docs/` opens the highest numbered stable release's overview, not main or another marketing homepage. Its no-JavaScript redirect/fallback link uses the same target.
+- [ ] Shared-page Documentation header links, homepage actions, and Community documentation links use that same stable release. Explicit docs version context, including main, is preserved.
+- [ ] The centered Release selector appears above Documentation in the sidebar, not in the header.
+- [ ] It offers main, v26.10, v0.5, v0.4, v0.3, v0.2, and v0.1 in that order, highlights the current release, and switches matching pages.
+- [ ] Missing pages fall back to the selected documentation overview.
+- [ ] The Documentation header link stays inside the selected version when already reading docs.
+- [ ] Modern docs sidebars provide links to Tutorials, How-to guides, Concepts, and Reference, followed by the area's groups.
+- [ ] The 0.1 and 0.2 sidebars preserve Getting started, Overview, and Scenarios instead, with working Scenario section links and bootstrap diagrams.
+- [ ] Sidebar labels and ordering match frontmatter and `.sidebar.yaml`.
+- [ ] Local search finds shared content and imported documentation versions; results are not version-filtered.
+- [ ] Images, diagrams, and client-side navigation work.
+- [ ] Version-local redirect stubs remain inside `/docs/<version>/`.
+- [ ] Former `/main/...` and `/v26.10/...` URLs redirect to `/docs/...`; their Community URLs redirect to `/community/`.
+- [ ] Pre-0.3 compatibility URLs redirect to the imported `/docs/v0.2/` pages; Get involved redirects to shared Community.
+- [ ] Navigation works at mobile widths.
 
-# Checkout gh-pages branch (don't worry, you can switch back)
-git checkout gh-pages
+`npm run test:build` verifies rendered local links and redirects, regular and lean page bundles, required root files, compatibility redirect outputs, and the deployment base. A successful bundler exit alone does not guarantee working client navigation.
 
-# List directory structure
-ls -la
-# Should show: main/, release-0.2/, etc.
+## Preview-prefixed builds
 
-# Check main version files
-ls -la main/
-# Should show: index.html, assets/, overview/, scenarios/, etc.
-
-# Check release version files
-ls -la release-0.2/
-# Should show: index.html, assets/, overview/, scenarios/, etc.
-
-# Switch back to your working branch
-git checkout main
+```sh
+PAGES_BASE=pr-preview/pr-123 npm run build
+PAGES_BASE=pr-preview/pr-123 npm run test:build
+PAGES_BASE=pr-preview/pr-123 npm run preview
 ```
 
-## 3. Test the Deployed URLs
+Open `http://localhost:4173/pr-preview/pr-123/` and verify:
 
-### Main Version
-Visit: `https://platform-mesh.github.io/main/`
+- [ ] Homepage, logo, Community, docs navigation, assets, and redirects retain the preview prefix.
+- [ ] The selector is hidden on shared pages and appears under `/docs/<version>/`.
+- [ ] Switching versions stays in the preview and uses only versions included in that build.
+- [ ] Old-layout URL redirects also retain the preview prefix.
+- [ ] Compatibility redirects stay in the preview, including Getting started, Overview, Scenarios, and Get involved.
 
-**Check:**
-- ✅ Page loads without 404 error
-- ✅ Styling is correct
-- ✅ Navigation works (Home, Overview, Scenarios)
-- ✅ Version selector dropdown shows in nav bar
-- ✅ Logo and images load correctly
+The PR workflow currently builds and verifies this output but does not publish a preview site.
 
-**Test navigation:**
-- Click "Overview" → Should go to `https://platform-mesh.github.io/main/overview/`
-- Click "Scenarios" → Should go to `https://platform-mesh.github.io/main/scenarios`
-- Click logo → Should return to `https://platform-mesh.github.io/main/`
+## Copying a documentation release
 
-### Release Version
-Visit: `https://platform-mesh.github.io/release-0.2/`
+Use a disposable clone or isolated test directory:
 
-**Check:**
-- ✅ Page loads without 404 error
-- ✅ All styling and navigation works
-- ✅ Version selector shows both "main (latest)" and "v0.2"
-
-### Version Switching
-From `https://platform-mesh.github.io/main/overview/`:
-1. Click version dropdown
-2. Select "v0.2"
-3. Should navigate to `https://platform-mesh.github.io/release-0.2/overview/`
-4. Current page path is preserved!
-
-From `https://platform-mesh.github.io/release-0.2/`:
-1. Click version dropdown
-2. Select "main (latest)"
-3. Should navigate to `https://platform-mesh.github.io/main/`
-
-## 4. Check PR Previews Still Work
-
-### Create a Test PR
-
-```bash
-git checkout main
-git checkout -b test-pr-preview
-echo "# Test" >> test.md
-git add test.md
-git commit -m "Test PR preview"
-git push origin test-pr-preview
+```sh
+cp -ar content/docs/main content/docs/v99.99
+npm test
+npm run build
+npm run test:build
+npm run preview
 ```
 
-### Open PR and Verify
+Verify:
 
-1. Go to repository → **Pull Requests** → **New Pull Request**
-2. Select `test-pr-preview` branch
-3. Create PR
-4. Wait for workflow to complete
-5. Check for bot comment with preview URL
+- [ ] `/docs/v99.99/` exists without central registration.
+- [ ] Its overview, sidebar labels/groups, section links, images, and redirects work.
+- [ ] The homepage and Community are not copied or versioned.
+- [ ] Matching-page switching and missing-page fallback work in production and preview bases.
+- [ ] The global logo still links to the shared homepage.
+- [ ] With v99.99 as the highest stable version, `/docs/`, shared header links, homepage actions, and Community documentation links automatically target v99.99 without any default-version edits.
 
-**Test preview URL:**
-`https://platform-mesh.github.io/pr-preview/pr-{number}/`
+Remove the temporary directory after testing. Search remains combined across shared content and included versions.
 
-**Verify:**
-- ✅ PR preview loads correctly
-- ✅ Shows your changes
-- ✅ Independent from version deployments
-- ✅ Version selector may show (but won't switch correctly in PR preview)
+## GitHub Pages after deployment
 
-**Close test PR:**
-- Close the PR on GitHub
-- Delete the branch: `git branch -D test-pr-preview && git push origin --delete test-pr-preview`
+After an authorized push/merge and successful release workflow:
 
-## 5. Common Issues and Solutions
+1. Confirm the build and shared-version-list jobs succeeded.
+2. Inspect `gh-pages` or fetch it into a separate clone.
+3. Check the expected deployment structure:
 
-### Issue: 404 on Main URL
+   ```text
+   gh-pages/
+     index.html              # Shared homepage
+     community/
+     docs/
+       index.html
+       main/
+       v26.10/
+       v0.1/ ... v0.5/
+     main/                   # Generated old-layout redirect stubs only
+     v26.10/                 # Generated old-layout redirect stubs only
+     getting-started/        # Centralized 0.2 compatibility redirects
+     scenarios.html
+     scenarios/
+     overview/
+     get-involved.html
+     versions.js
+     .nojekyll
+     install.sh
+     llms.txt
+     assets/
+     release-*/              # Existing legacy deployments preserved
+     pr-preview/             # Existing previews preserved
+   ```
 
-**Problem:** `https://platform-mesh.github.io/main/` returns 404
+4. Exercise shared pages, docs, selector visibility/switching, search, images, sidebar groups, and mobile navigation.
+5. Confirm old-layout aliases and centralized pre-0.3 redirects work, including query strings and anchors.
+6. Confirm existing `/release-*/` pages, assets, and the `CNAME` domain configuration remain intact.
+7. Confirm `/install.sh`, `/llms.txt`, and `.nojekyll` exist.
+8. Check `/versions.js`: imported versions use `/docs/<version>/` paths, appear once, and suppress duplicate legacy aliases. All known releases should use imported options, without duplicate `release-*` options.
+9. Confirm an existing legacy site's selector still works through root compatibility aliases.
 
-**Check:**
-1. Is GitHub Pages enabled? (Settings → Pages)
-2. Is it deploying from `gh-pages` branch?
-3. Did the workflow complete successfully?
-4. Wait a few minutes (DNS propagation)
+Cleanup must preserve `release-*`, `pr-preview`, and `versions.js`. The serialized list job retains the `pages-shared-versions` concurrency group used by existing release workflows.
 
-**Solution:**
-```bash
-# Verify gh-pages branch exists and has content
-git fetch origin gh-pages
-git checkout gh-pages
-ls -la main/
-```
+## Troubleshooting
 
-If `main/` directory doesn't exist, the deployment didn't work. Check workflow logs.
+### Sidebar validation fails
 
-### Issue: Styling Broken
+Check for a YAML list of relative Markdown filenames or named groups. Each group maps one non-empty heading to a non-empty list. Nesting stays within six levels. Every listed file exists inside its sidebar area, appears only once across groups, and provides a non-empty `navTitle` or `title`.
 
-**Problem:** Page loads but looks completely unstyled
+### A copied version links to main or the site root unexpectedly
 
-**Check:**
-1. Open browser DevTools (F12)
-2. Go to Network tab
-3. Refresh page
-4. Look for 404 errors on CSS/JS files
+Use relative paths within its docs directory. Shared Community links intentionally leave the version, while homepage calls to action and shared Community's documentation links intentionally use the dynamically selected latest stable release.
 
-**Common cause:** Base path mismatch
+### Images fail only in previews
 
-**Verify in workflow logs:**
-```
-Run npm run build
-  env:
-    DOCS_VERSION: main      # ← Should show the version
-```
+Release-specific assets use relative references. Shared assets in theme components require `withBase()`.
 
-If `DOCS_VERSION` is empty or wrong, the build had wrong base path.
+### Navigation breaks after a dependency update
 
-### Issue: Assets Not Loading
+Check `.js` and `.lean.js` bundles for every entry in `hashmap.json` using `npm run test:build`. The former Vite 8 override dropped lean bundles without failing the build.
 
-**Problem:** Images showing broken icon, CSS not applying
+### Legacy versions disappear or appear twice
 
-**Check DevTools console:**
-- Are asset URLs correct? Should be `/main/assets/...`
-- Are assets returning 404?
+Inspect the shared-list job and `/versions.js`. Imported versions are discovered under `docs/`, while unimported legacy versions remain at the deployment root. Imported names take precedence over their `release-*` aliases. Removing old deployment directories is a separate, explicit task.
 
-**Verify on gh-pages branch:**
-```bash
-git checkout gh-pages
-ls -la main/assets/
-# Should show: app.xxx.js, chunks/, etc.
-```
+## Related
 
-### Issue: Version Selector Not Working
-
-**Problem:** Dropdown shows but clicking doesn't navigate
-
-**On main version:**
-1. Open `https://platform-mesh.github.io/main/`
-2. Open DevTools → Console
-3. Check for JavaScript errors
-4. Click dropdown
-5. Select "v0.1"
-
-**If 404 occurs:**
-- Verify `release-0.2` branch was deployed
-- Check `https://platform-mesh.github.io/release-0.2/` loads independently
-- Check gh-pages branch has `release-0.2/` directory
-
-### Issue: Workflow Not Triggering
-
-**Problem:** Push to branch doesn't trigger deployment
-
-**Check workflow file on that branch:**
-```bash
-git checkout release-0.2
-cat .github/workflows/pages.yaml
-```
-
-The workflow file must exist on the branch for it to trigger!
-
-**If missing:**
-```bash
-# Merge the workflow changes to the release branch
-git checkout release-0.2
-git merge main .github/workflows/pages.yaml
-git commit -m "Add versioning workflow"
-git push origin release-0.2
-```
-
-## 6. GitHub Pages Settings
-
-Verify your GitHub Pages configuration:
-
-1. Go to repository **Settings**
-2. Scroll to **Pages** section (under "Code and automation")
-3. **Source:** Should be "Deploy from a branch"
-4. **Branch:** Should be `gh-pages` and `/ (root)`
-5. **Custom domain:** (optional, leave blank if not using)
-
-**Important:** The URL shown there is just `https://platform-mesh.github.io/`, but your docs are at:
-- `https://platform-mesh.github.io/main/`
-- `https://platform-mesh.github.io/release-0.2/`
-
-The root URL (`https://platform-mesh.github.io/`) might show a directory listing or 404 unless you add an index.html there.
-
-## 7. View Deployment History
-
-You can see all deployments in the Actions history:
-
-1. Go to **Actions** tab
-2. Filter by workflow: "pages"
-3. See history of all deployments
-4. Click any run to see:
-   - Which branch triggered it
-   - What version was built
-   - Deployment success/failure
-   - Full logs
-
-## 8. Manual Verification Checklist
-
-Use this checklist after each deployment:
-
-**Main Version (`/main/`):**
-- [ ] Homepage loads
-- [ ] Navigation works (Home, Overview, Scenarios)
-- [ ] Version dropdown appears
-- [ ] Version dropdown shows all versions
-- [ ] Styling is correct
-- [ ] Images load
-- [ ] Links work correctly
-- [ ] Search works
-
-**Release Version (`/release-0.2/`):**
-- [ ] Homepage loads
-- [ ] Navigation works
-- [ ] Version dropdown appears
-- [ ] Version dropdown shows all versions
-- [ ] Content matches expected release version
-
-**Version Switching:**
-- [ ] Can switch from main to release
-- [ ] Can switch from release to main
-- [ ] Current page path is preserved when switching
-- [ ] No 404 errors when switching
-
-**PR Previews:**
-- [ ] PR triggers workflow
-- [ ] Bot comments with preview URL
-- [ ] Preview URL loads correctly
-- [ ] Shows PR changes
-- [ ] Independent from version deployments
-
-## 9. Debugging Commands
-
-If something isn't working, use these commands:
-
-**Check deployed content on gh-pages:**
-```bash
-# Clone just the gh-pages branch
-git clone -b gh-pages https://github.com/platform-mesh/platform-mesh.github.io.git gh-pages-check
-cd gh-pages-check
-ls -la
-# Should see: main/, release-0.2/, pr-preview/, etc.
-```
-
-**Check recent commits on gh-pages:**
-```bash
-git fetch origin gh-pages
-git log origin/gh-pages --oneline -10
-# Shows recent deployments
-```
-
-**Compare two versions:**
-```bash
-git checkout gh-pages
-diff -r main/ release-0.2/
-# Shows differences between versions
-```
-
-**Check file sizes:**
-```bash
-git checkout gh-pages
-du -sh main/ release-0.2/
-# Both should be similar size (a few MB)
-```
-
-## 10. Success Indicators
-
-Your deployment is successful when:
-
-✅ **Workflow Status:**
-- All workflows complete with green checkmarks
-- No errors in logs
-- "Deploy to GitHub Pages" step succeeds
-
-✅ **Branch Structure:**
-- `gh-pages` branch exists
-- Contains `main/` directory
-- Contains `release-X.Y/` directories (if created)
-- Each directory has `index.html` and `assets/`
-
-✅ **URLs Work:**
-- `https://platform-mesh.github.io/main/` → loads correctly
-- `https://platform-mesh.github.io/release-0.2/` → loads correctly
-- No 404 errors
-
-✅ **Functionality Works:**
-- Version selector appears
-- Version switching works
-- All navigation links work
-- Images and assets load
-- Search functionality works
-
-✅ **PR Previews Work:**
-- PRs trigger deployments
-- Preview URLs load correctly
-- Independent from version deployments
-
-## Summary
-
-The deployment creates this structure on the `gh-pages` branch:
-
-```
-gh-pages/
-├── main/              ← Main branch deployment
-│   ├── index.html
-│   └── assets/
-├── release-0.2/       ← Release branch deployment
-│   ├── index.html
-│   └── assets/
-└── pr-preview/        ← PR preview deployments
-    └── pr-123/
-```
-
-Each directory is independently deployed and served by GitHub Pages at its corresponding URL path.
-
-**The `target-folder` parameter in the workflow is what creates these subdirectories automatically!**
+- [Documentation and deployment guide](how-to.md)
+- [Contributor instructions](../README.md)

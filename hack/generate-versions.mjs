@@ -1,32 +1,38 @@
-#!/usr/bin/env node
-// Generate the shared script from successfully deployed documentation, not
-// branches that might not have a working deployment yet. No npm dependencies.
+// Generate the shared script from built/deployed documentation. Include legacy
+// release directories during the transition to directory-based source versions.
 import { access, mkdir, readdir, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { isVersionName, mergeVersions } from './version-paths.mjs'
 
 export async function generateVersions(deploymentDirectory) {
   const versions = []
-  for (const entry of await readdir(deploymentDirectory, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue
-    if (entry.name !== 'main' && !/^release-\d+\.\d+$/.test(entry.name)) continue
-    try {
-      await access(join(deploymentDirectory, entry.name, 'index.html'))
-    } catch (error) {
-      if (error.code === 'ENOENT') continue
+  for (const prefix of ['', 'docs']) {
+    let entries
+    try { entries = await readdir(join(deploymentDirectory, prefix), { withFileTypes: true }) } catch (error) {
+      if (prefix && error.code === 'ENOENT') continue
       throw error
     }
-    versions.push({
-      name: entry.name,
-      label: entry.name === 'main' ? 'main (latest)' : `v${entry.name.slice('release-'.length)}`,
-      ...(['release-0.1', 'release-0.2'].includes(entry.name) ? { rootOnly: true } : {}),
-    })
+    for (const entry of entries) {
+      if (!entry.isDirectory() || !isVersionName(entry.name)) continue
+      try {
+        await access(join(deploymentDirectory, prefix, entry.name, 'index.html'))
+      } catch (error) {
+        if (error.code === 'ENOENT') continue
+        throw error
+      }
+      versions.push({
+        name: entry.name,
+        label: entry.name === 'main' ? 'main (latest)' : entry.name.replace(/^release-/, 'v'),
+        path: `/${prefix ? prefix + '/' : ''}${entry.name}/`,
+        // Old deployed selectors cannot check page availability. Preserve their
+        // pre-0.3 root fallback even when the imported name replaces the alias.
+        // Current selectors override this with their built-in full page lists.
+        ...(['release-0.1', 'release-0.2', 'v0.1', 'v0.2'].includes(entry.name) ? { rootOnly: true } : {}),
+      })
+    }
   }
-  return versions.sort((a, b) => {
-    if (a.name === 'main') return -1
-    if (b.name === 'main') return 1
-    return b.name.localeCompare(a.name, 'en', { numeric: true })
-  })
+  return mergeVersions(versions)
 }
 
 export function renderVersions(versions) {

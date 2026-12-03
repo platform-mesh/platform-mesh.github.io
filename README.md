@@ -2,46 +2,84 @@
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/platform-mesh/platform-mesh.github.io/badge)](https://scorecard.dev/viewer/?uri=github.com/platform-mesh/platform-mesh.github.io)
 
-This is the repository backing the website of the Platform Mesh project.
+This repository backs the website of the Platform Mesh project.
 
-The documentation follows the [Diátaxis](https://diataxis.fr) framework, organised into four sections:
+The homepage and Community are shared. Only documentation is versioned:
 
-- **Tutorials** (`tutorials/`) — guided, learning-oriented walkthroughs.
-- **How-to guides** (`how-to-guides/`) — task-oriented recipes for specific goals.
-- **Concepts** (`concepts/`) — explanation-oriented background on the architecture.
-- **Reference** (`reference/`) — fact-oriented lookup for components and resources.
+```text
+content/index.md                            → /
+content/community/index.md                  → /community/
+content/docs/main/concepts/architecture.md  → /docs/main/concepts/architecture.html
+content/docs/v26.10/concepts/architecture.md → /docs/v26.10/concepts/architecture.html
+```
+
+All source versions are maintained on the main branch. VitePress uses filesystem routing without route rewrites. The header contains Documentation and Community; the logo links to the homepage. The labeled Release selector sits above the Documentation heading in the sidebar and appears only within documentation. `/docs/` and documentation links from shared site pages automatically use the highest numbered stable `vXX.YY` directory; links within documentation retain the current version.
+
+Documentation follows the [Diátaxis](https://diataxis.fr) framework:
+
+- **Tutorials** – guided, learning-oriented walkthroughs.
+- **How-to guides** – task-oriented recipes.
+- **Concepts** – architecture and background explanations.
+- **Reference** – components and resource reference.
 
 ## Contributing
 
-We welcome contributions to the Platform Mesh website! If you have
-suggestions, improvements, or bug fixes, please follow these steps:
+1. Fork the repository and create a branch for your changes.
+2. Edit development documentation under `content/docs/main/`, released documentation under its version directory, or shared site content under `content/`.
+3. Follow [STYLE.md](STYLE.md). A sidebar page must provide a frontmatter `title` or a shorter `navTitle`.
+4. Add or reorder filenames in the area's `.sidebar.yaml`. Named groups can contain filenames or nested groups; article labels come from frontmatter, not YAML.
+5. Use relative documentation and release-specific asset links, including cross-section links.
+6. Test locally:
 
-1. Fork the repository
-2. Create a new branch for your changes
-3. Make your changes and commit them with a clear message
-4. Test your changes locally:
-   ```bash
-   npm install
-   npm run dev  # Development server at http://localhost:5173
-
-   # Or test with versioning:
-   DOCS_VERSION=main npm run build
-   npm run preview  # Preview at http://localhost:4173/main/
+   ```sh
+   npm ci
+   npm test
+   npm run dev
+   # Homepage: http://localhost:5173/
+   # Latest stable documentation: http://localhost:5173/docs/
+   # Development documentation: http://localhost:5173/docs/main/
+   # Community: http://localhost:5173/community/
    ```
-5. Push your changes to your fork
-6. Create a pull request against the `main` branch of this repository
 
+   For a production build:
 
-## Deployment (local and github)
+   ```sh
+   npm run build
+   npm run test:build
+   npm run preview
+   # Open http://localhost:4173/
+   ```
 
-For detailed documentation on versioning, local testing, and GitHub Pages deployment, see the documentation:
-- [Deployment How-To Guide](hack/how-to.md) - Complete guide for local testing, version switching, and deploying to GitHub Pages
-- [Verifying Deployment](hack/verify-deployment.md) - Step-by-step verification checklist and troubleshooting
+7. Commit your changes, push to your fork, and open a pull request against main.
 
+To create a future documentation release:
+
+```sh
+cp -ar content/docs/main content/docs/v26.11
+npm test
+npm run build
+npm run test:build
+```
+
+No central version registration or default-version edit is necessary. A new highest numbered release automatically becomes the stable default. Homepage and Community are outside the copied directory and remain shared. Each documentation version has its own overview and area sidebars.
+
+All currently published release branches are imported: 26.10, 0.5, 0.4, 0.3, 0.2, and 0.1. The oldest two retain their original Getting started, Overview, and Scenarios organization. Existing `/release-*/` deployments remain available for old bookmarks. Former `/main/...` and `/v26.10/...` URLs redirect to their new documentation or shared Community locations. See [version import notes](docs/version-imports.md).
+
+Search currently uses one combined index covering shared content and all imported documentation versions. The selector does not filter search results.
+
+## Navigation, versioning, and deployment
+
+- [Documentation and deployment guide](hack/how-to.md)
+- [Deployment verification checklist](hack/verify-deployment.md)
+
+Only `content/` is scanned for published Markdown. Repository-maintenance documentation stays outside that directory.
 
 ## Diagrams
 
-Diagrams are done excalidraw and can be found here (read-only link):
+Release-specific diagrams and screenshots live inside each documentation version's `assets/` directory. Shared branding assets live in `content/public/`.
+
+Diagrams are made with Excalidraw. The shared drawing is available through this read-only link:
+
 https://link.excalidraw.com/readonly/NGxHb0Dkpp1pZKTFeW1h?darkMode=true
 
 <p align="center"><img alt="Bundesministerium für Wirtschaft und Energie (BMWE)-EU funding logo" src="https://apeirora.eu/assets/img/BMWK-EU.png" width="400"/></p>

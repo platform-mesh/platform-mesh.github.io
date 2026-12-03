@@ -1,137 +1,85 @@
 <template>
-  <!-- Don't show version selector in PR previews -->
-  <div v-if="!isPreview" class="version-selector">
+  <label v-if="isDocumentation && versions.length > 1" class="version-selector">
+    <span>Release:</span>
     <select
-      v-model="currentVersion"
+      :value="currentVersion"
+      :disabled="switching"
       @change="switchVersion"
       class="version-dropdown"
       aria-label="Select documentation version"
     >
-      <option
-        v-for="version in versions"
-        :key="version.name"
-        :value="version.name"
-      >
+      <option v-for="version in versions" :key="version.name" :value="version.name">
         {{ version.label }}
       </option>
     </select>
-  </div>
+  </label>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { computed, ref, onMounted } from 'vue'
+import { useData, useRoute } from 'vitepress'
+import { isDocumentationPath, mergeVersions, versionFromPath, versionSwitchTarget } from '../../../hack/version-paths.mjs'
 
 interface Version {
-  // name is the name of the directory where this version has its docs,
-  // usually identical to the branch name
   name: string
-  // label is how the version is shown in the dropdown
   label: string
-  // rootOnly should be set to true only for pre-0.3 versions for which the
-  // directory structure differs greatly from more recent versions. This
-  // prevents sending users to non-existent pages when they switch versions.
   rootOnly?: boolean
+  path?: string
+  pages?: string[]
 }
 
 declare global {
-  interface Window {
-    PLATFORM_MESH_VERSIONS?: Version[]
-  }
+  interface Window { PLATFORM_MESH_VERSIONS?: Version[] }
 }
 
-// The root-level /versions.js is shared by all documentation releases.
-// Keep server rendering independent of window; load the list on mount.
-const versions = ref<Version[]>([{ name: 'main', label: 'main (latest)' }])
+const { theme, site, page } = useData()
+const route = useRoute()
+const deployedVersions = ref<Version[]>([])
+const switching = ref(false)
+const builtVersions = computed<Version[]>(() => theme.value.docsVersions || [])
+const currentPath = computed(() => page.value.relativePath === '404.md' ? route.path : page.value.relativePath)
+const currentBase = computed(() => page.value.relativePath === '404.md' ? site.value.base : '/')
+const isDocumentation = computed(() => isDocumentationPath(currentPath.value, currentBase.value))
+const currentVersion = computed(() => versionFromPath(currentPath.value, currentBase.value))
+const versions = computed<Version[]>(() => mergeVersions(deployedVersions.value, builtVersions.value))
 
-const currentVersion = ref<string>('')
-const isPreview = ref<boolean>(false)
-
-function isPreviewContext(): boolean {
-  if (typeof window === 'undefined') return false
-
-  const path = window.location.pathname
-  const segments = path.split('/').filter(Boolean)
-
-  // Check if we're in a PR preview (path starts with pr-preview/)
-  return segments.length > 0 && segments[0] === 'pr-preview'
-}
-
-function getCurrentVersion(): string {
-  if (typeof window === 'undefined') return 'main'
-
-  const path = window.location.pathname
-  const segments = path.split('/').filter(Boolean)
-
-  // Detect the current release even when the shared script is unavailable.
-  const firstSegment = segments[0]
-  if (firstSegment === 'main' || /^release-\d+\.\d+$/.test(firstSegment || '')) {
-    return firstSegment
+async function switchVersion(event: Event) {
+  const name = (event.target as HTMLSelectElement).value
+  const selected = versions.value.find(version => version.name === name)
+  if (!selected || typeof window === 'undefined') return
+  switching.value = true
+  const base = site.value.base
+  let target = versionSwitchTarget(window.location.pathname, base, selected, selected.pages)
+  // Local version page lists give an immediate fallback. For legacy deployments,
+  // verify the matching page before sending a reader to a potentially missing URL.
+  if (!selected.pages && !selected.rootOnly) {
+    try {
+      if (!(await fetch(target, { method: 'HEAD' })).ok) target = versionSwitchTarget('/', base, selected, [])
+    } catch {
+      target = versionSwitchTarget('/', base, selected, [])
+    }
   }
-
-  // Default to main if no version detected
-  return 'main'
-}
-
-function switchVersion(): void {
-  if (typeof window === 'undefined') return
-
-  const selected = versions.value.find(v => v.name === currentVersion.value)
-
-  if (selected?.rootOnly) {
-    window.location.href = `/${currentVersion.value}/`
-    return
-  }
-
-  const currentPath = window.location.pathname
-  const segments = currentPath.split('/').filter(Boolean)
-
-  // Remove the version from the path if it exists
-  let pathWithoutVersion = ''
-  if (segments.length > 0 && versions.value.some(v => v.name === segments[0])) {
-    pathWithoutVersion = '/' + segments.slice(1).join('/')
-  } else {
-    pathWithoutVersion = currentPath
-  }
-
-  // Ensure path starts with / and ends without trailing slash (unless it's just /)
-  if (!pathWithoutVersion.startsWith('/')) {
-    pathWithoutVersion = '/' + pathWithoutVersion
-  }
-  if (pathWithoutVersion.length > 1 && pathWithoutVersion.endsWith('/')) {
-    pathWithoutVersion = pathWithoutVersion.slice(0, -1)
-  }
-
-  // Construct new URL with selected version
-  const newPath = `/${currentVersion.value}${pathWithoutVersion}`
-
-  window.location.href = newPath
+  window.location.assign(target)
 }
 
 onMounted(() => {
-  isPreview.value = isPreviewContext()
-  currentVersion.value = getCurrentVersion()
-  if (window.PLATFORM_MESH_VERSIONS?.length) {
-    versions.value = [...window.PLATFORM_MESH_VERSIONS]
-  }
-
-  // Local builds, a failed script request, or a stale cached list should still
-  // show the current version and allow navigation back to main.
-  if (!versions.value.some(v => v.name === currentVersion.value)) {
-    versions.value.push({
-      name: currentVersion.value,
-      label: `v${currentVersion.value.replace(/^release-/, '')}`,
-      rootOnly: ['release-0.1', 'release-0.2'].includes(currentVersion.value),
-    })
+  // PR previews must stay inside their own build, not navigate into production.
+  if (site.value.base === '/' && window.PLATFORM_MESH_VERSIONS?.length) {
+    deployedVersions.value = window.PLATFORM_MESH_VERSIONS
   }
 })
 </script>
 
 <style scoped>
 .version-selector {
-  display: inline-block;
-  margin-left: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+  padding-top: 20px;
+  margin-bottom: 4px;
 }
-
 .version-dropdown {
   padding: 4px 8px;
   border: 1px solid var(--vp-c-divider);
@@ -140,26 +88,16 @@ onMounted(() => {
   color: var(--vp-c-text-1);
   font-size: 14px;
   cursor: pointer;
-  transition: border-color 0.2s, background-color 0.2s;
+  transition: border-color 0.25s, background-color 0.25s;
 }
-
 .version-dropdown:hover {
   border-color: var(--vp-c-brand-1);
-  background-color: var(--vp-c-bg-soft);
 }
-
 .version-dropdown:focus {
-  outline: none;
-  border-color: var(--vp-c-brand-1);
-  box-shadow: 0 0 0 2px var(--vp-c-brand-soft);
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
 }
-
-/* Dark mode adjustments */
-.dark .version-dropdown {
-  background-color: var(--vp-c-bg-alt);
-}
-
-.dark .version-dropdown:hover {
-  background-color: var(--vp-c-bg-soft);
+.version-dropdown:disabled {
+  cursor: wait;
 }
 </style>
