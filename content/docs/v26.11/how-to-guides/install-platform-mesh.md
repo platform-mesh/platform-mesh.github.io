@@ -6,7 +6,9 @@ personas:
 
 # Install Platform Mesh on production cluster
 
-This guide walks through the declarative Helm installation of Platform Mesh.
+This guide installs Platform Mesh on production clusters using declarative
+Helm commands. For an existing installation, follow the
+[26.11 upgrade guide](./upgrading/26.11/) first.
 
 ## Requirements
 
@@ -24,27 +26,17 @@ This guide walks through the declarative Helm installation of Platform Mesh.
 - A default `StorageClass` that dynamically provisions ReadWriteOnce volumes.
 - At least 8 CPUs and 12 GB of RAM available for Platform Mesh workloads.
 
-Platform Mesh requires the following cluster components at the listed versions:
+The `platform-mesh-prerequisites` chart supplies Flux, the
+OCM controller, cert-manager, CloudNativePG, the Keycloak operator, and
+etcd-druid. Its chart dependencies define the versions for the selected release.
+Compatible cluster-managed controllers or separately installed operators can
+also satisfy the prerequisites.
 
-| Component | Version |
-|---|---|
-| Flux | 2.17.2 |
-| OCM controller (ocm-k8s-toolkit) | 0.24.0 |
-| cert-manager | v1.21.3 |
-| Gateway API CRDs | 1.5.1, experimental channel |
-| Traefik | 42.2.0 |
-| Traefik CRDs | 1.18.0 |
-| CloudNativePG | 0.29.1 |
-| Keycloak operator (container image) | 26.8.1 |
-| etcd-druid | v0.39.2 |
+Platform Mesh requires compatible Gateway API CRDs, a controller, and a
+`GatewayClass`; it does not require a particular ingress implementation. The
+bundled gateway controller used in the commands below is one optional example.
 
-The `platform-mesh-prerequisites` chart installs all of the above at these exact
-versions and is the simplest way to satisfy this requirement. Any other
-installation method that provides compatible versions — including cluster-managed
-controllers or separately installed operators — works equally well. The cluster
-must also expose a `GatewayClass`.
-
-### Production
+### Networking and certificates
 
 - A working LoadBalancer integration for the gateway API controller.
 - DNS control of the base domain: the apex and `*.<base-domain>` must resolve
@@ -58,7 +50,7 @@ The installation has two layers:
 
 - `platform-mesh-prerequisites` installs, or can be replaced by, the cluster
   infrastructure that Platform Mesh consumes. See [Requirements](#requirements)
-  for the full component list and versions.
+  for the required controllers and CRDs.
 - `platform-mesh-operator` installs the Platform Mesh operator (PMO) and a
   `PlatformMesh` resource. PMO then reconciles the Platform Mesh component and
   its services, including the kcp operator.
@@ -79,9 +71,10 @@ PMO has two user-configurable inputs:
 
 The operator merges these inputs, renders its deployment templates, and
 continuously reconciles the result. In this installation, the operator Helm
-chart creates the initial `PlatformMesh` resource and profile ConfigMap. Keep
-their desired configuration in Helm values or in the GitOps source that owns
-these two objects.
+chart creates the initial `PlatformMesh` resource and profile ConfigMap. The
+profile is created only on the first installation; Helm upgrades preserve an
+existing profile. Keep instance settings in Helm values and profile changes in
+the source that owns the ConfigMap.
 
 ```mermaid
 flowchart TD
@@ -139,36 +132,40 @@ merge behavior, see the
 
 ## 1. Prepare the cluster
 
-Start with an existing production cluster.
+Confirm that your context targets the cluster where Platform Mesh will run:
 
-::: code-group
-
-```shell [Production]
+```shell
 kubectl config current-context
 ```
 
+Set the version once for both Helm charts and the Platform Mesh component.
+The version below was tested with this guide. Git release tags have a `v`
+prefix; omit it here. Run the remaining commands in the same shell.
 
-:::
+```shell
+platform_mesh_version=26.11.0
+```
 
 ## 2. Install the prerequisites
 
 Skip this step only when the cluster already provides all components listed in
-[Requirements](#requirements) at compatible versions, including a Traefik as a default
-`GatewayClass`. Any installation method is acceptable.
+[Requirements](#requirements) at compatible versions, including a Gateway API
+controller and its `GatewayClass`. Any installation method is acceptable.
 
 The bundled chart is installed in two passes. The first pass establishes the
-controllers and CRDs; the second pass enables Traefik after the Gateway API
-kinds are discoverable. The commands below pin the prerequisite chart to the
-version tested with this guide; upgrade it together with the operator chart and
-Platform Mesh component, rather than allowing an unreviewed OCI `latest`
-release to change the installation.
+controllers and CRDs; the second pass enables the bundled gateway controller
+after the Gateway API kinds are discoverable. The commands below pin the
+prerequisite chart to the selected version; upgrade it together with the
+operator chart and Platform Mesh component, rather than allowing an unreviewed
+OCI `latest` release to change the installation. The commands allow 20 concurrent
+Helm reconciliations so services waiting for KCP do not occupy every worker and
+block infrastructure installation.
 
-::: code-group
-
-```shell [Production]
+```shell
 helm upgrade --install platform-mesh-prerequisites \
   oci://ghcr.io/platform-mesh/helm-charts/platform-mesh-prerequisites \
-  --version 26.11.0 \
+  --version "${platform_mesh_version}" \
+  --set-string 'flux2.helmController.container.additionalArgs[0]=--concurrent=20' \
   --namespace platform-mesh-system \
   --create-namespace \
   --wait \
@@ -176,7 +173,8 @@ helm upgrade --install platform-mesh-prerequisites \
 
 helm upgrade platform-mesh-prerequisites \
   oci://ghcr.io/platform-mesh/helm-charts/platform-mesh-prerequisites \
-  --version 26.11.0 \
+  --version "${platform_mesh_version}" \
+  --set-string 'flux2.helmController.container.additionalArgs[0]=--concurrent=20' \
   --namespace platform-mesh-system \
   --reset-values \
   --wait \
@@ -187,48 +185,49 @@ helm upgrade platform-mesh-prerequisites \
   --set traefik.ports.websecure.port=443 \
   --set traefik.ports.websecure.exposedPort=443
 
-until load_balancer_address=$(kubectl --namespace platform-mesh-system \
+kubectl --namespace platform-mesh-system wait \
+  --for=jsonpath='{.status.loadBalancer.ingress}' \
+  service/platform-mesh-prerequisites-traefik --timeout=10m
+
+load_balancer_address=$(kubectl --namespace platform-mesh-system \
   get service platform-mesh-prerequisites-traefik \
-  --output jsonpath='{.status.loadBalancer.ingress[0].ip}{.status.loadBalancer.ingress[0].hostname}') \
-  && [ -n "${load_balancer_address}" ]; do
-  echo "Waiting for LoadBalancer address..."
-  sleep 5
-done
+  --output go-template='{{with index .status.loadBalancer.ingress 0}}{{if .ip}}{{.ip}}{{else}}{{.hostname}}{{end}}{{end}}')
 
 echo "LoadBalancer address: ${load_balancer_address}"
 ```
 
-:::
-
-
 ### Bring your own gateway
 
-Traefik is only the default example controller. Platform Mesh renders standard
-Gateway API resources, so any conformant Gateway API implementation (Envoy
-Gateway, Istio, Cilium, NGINX Gateway Fabric, and so on) can serve the
-landscape. To use your own controller:
+Install your Gateway API controller through its own tooling and skip the second
+prerequisites pass. Use its LoadBalancer address for DNS.
 
-1. Install your Gateway API controller through your own tooling and let it register
-   a `GatewayClass`. Install it instead of enabling Traefik — skip the second
-   prerequisites pass (`--set traefik.enabled=true`). The Gateway API CRDs still
-   come from prerequisites pass 1 regardless of controller; add
-   `--set traefik-crds.traefik=false` to skip Traefik's own CRDs.
-2. Point Platform Mesh at that class when installing the operator (step 3):
-   `--set gateway.className=<your-gatewayclass>`.
-
-For an Envoy Gateway setup walkthrough, see
-[Running Platform Mesh with Envoy Gateway](https://github.com/platform-mesh/platform-mesh/blob/main/docs/deployment/envoy-gateway-class-example.md).
+Set `gateway.className` in step 3 to the controller's `GatewayClass`. Keep the
+profile's route filters compatible with the selected implementation. Use the
+chosen controller's Service name and namespace in the address lookups below.
+The prerequisite chart bundles Gateway API CRDs through its optional controller
+CRD dependency, using its experimental channel for the released route versions.
+Omit those CRDs when your controller already supplies compatible versions.
 
 ## 3. Configure the domain, certificates, and install Platform Mesh
 
-Set the base domain and desired OCM component version before installing PMO.
+Set the base domain before installing PMO.
 The base domain and its wildcard subdomains must resolve to the gateway
-controller address. Production DNS must point to the LoadBalancer address. The
-commands pin the operator chart, prerequisite chart, and Platform Mesh OCM
-component to `26.11.0`.
+controller's LoadBalancer address. Both charts and the Platform Mesh component
+use `platform_mesh_version` from step 1.
 
-For existing 26.10 installations, follow the [26.11 upgrade guide](./upgrading/26.11/)
-to migrate the profile and OpenFGA data.
+List the available classes and set `gateway_class_name` below to the selected
+controller's class. If several classes exist, choose the one that exposes the
+gateway address used for DNS.
+
+```shell
+kubectl get gatewayclasses
+```
+
+Point the base domain and its wildcard at the LoadBalancer
+IP, or use your DNS provider's alias/CNAME support for a LoadBalancer hostname.
+DNS may lag behind the Service status; verify that the base domain and required
+subdomains resolve to the gateway before continuing. DNS configuration does not
+provision TLS certificates.
 
 Choose who manages the domain certificates with
 `certificates.selfSigned.enabled`:
@@ -261,16 +260,13 @@ kubectl --namespace platform-mesh-system create secret generic domain-certificat
   --output yaml | kubectl apply --filename -
 ```
 
-Set `self_signed_certificates=false` in the selected installation command when
+Set `self_signed_certificates=false` in the installation command below when
 using these externally managed Secrets.
 
-::: code-group
-
-```shell [Production]
+```shell
 base_domain=platform.example.com
-platform_mesh_version=26.11.0
 self_signed_certificates=true
-gateway_class_name=traefik
+gateway_class_name='<gateway-class-name>'
 test -n "${base_domain:-}"
 test -n "${platform_mesh_version:-}"
 test -n "${load_balancer_address:-}" || { echo "load_balancer_address is not set — run the step 2 shell block first"; exit 1; }
@@ -278,7 +274,7 @@ echo "Configure ${base_domain} and *.${base_domain} for ${load_balancer_address}
 
 helm upgrade --install platform-mesh-operator \
   oci://ghcr.io/platform-mesh/helm-charts/platform-mesh-operator \
-  --version 26.11.0 \
+  --version "${platform_mesh_version}" \
   --namespace platform-mesh-system \
   --set ocm.enabled=true \
   --set ocm.profile=production \
@@ -292,7 +288,19 @@ helm upgrade --install platform-mesh-operator \
   --timeout 15m
 ```
 
-:::
+### Release 26.11.0 production profile compatibility
+
+The production profile still defines a listener named `passthrough`, which the
+infrastructure chart now generates from the KCP hostnames. After the initial
+installation, edit the profile.
+
+```shell
+kubectl --namespace platform-mesh-system edit configmap platform-mesh-profile
+```
+
+Under `components.services.infra.values.gatewayApi.listeners`, remove the
+`passthrough` entry, leaving the HTTPS listeners. Keep this correction in the
+source that owns the profile.
 
 ## 4. Wait for Platform Mesh
 
@@ -330,7 +338,7 @@ kubectl --namespace platform-mesh-system get secret domain-certificate \
   --output jsonpath='{.data.ca\.crt}' | base64 --decode > platform-mesh-domain-ca.crt
 ```
 
-For example, `curl --cacert platform-mesh-domain-ca.crt https://<base-domain>:<port>/`
+For example, `curl --cacert platform-mesh-domain-ca.crt https://<base-domain>/`
 should succeed. The exact trust-store import procedure is operating-system and
 browser specific. Do not bypass certificate warnings in a normal deployment: an
 exception covers only one host name, and the portal redirects to
@@ -361,7 +369,7 @@ After reinstalling, the generated CA changes. Remove the old one first, for
 example `certutil -d sql:$HOME/.pki/nssdb -D -n platform-mesh-domain-ca`, then
 import the new file.
 
-Open the Platform Mesh endpoint: `https://${base_domain}`.
+Open the Platform Mesh endpoint at `https://${base_domain}`.
 
 ## Related
 
