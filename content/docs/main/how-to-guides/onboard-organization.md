@@ -25,8 +25,8 @@ based on the URL you open.
 | Root portal, `https://<base-domain>/` | `welcome` | Initial user's email and password. Create organizations. |
 | Organization portal, `https://<org-name>.<base-domain>/` | `<org-name>` | Organization user's email and separately configured password. Work inside that organization. |
 
-For Kind, add `:8443` to both portal URLs. `org` is the Account type;
-the organization's realm is named `<org-name>`, not literally `org`.
+`org` is the Account type; the organization's realm is named `<org-name>`,
+not literally `org`.
 
 ```mermaid
 %%{init: {"themeCSS": ".nodeLabel p { margin: 0; line-height: 1.5; }"}}%%
@@ -34,7 +34,7 @@ flowchart TD
     Admin["Keycloak admin: master realm<br/>Use keycloak-admin credentials"]
     Welcome["welcome realm<br/>Create user, verify email, set password"]
     Root["Root portal<br/>Sign in as welcome user and click Onboard"]
-    Org["Organization realm: org-name<br/>Creator's username and email copied<br/>No password set"]
+    Org["Organization realm: org-name<br/>User created with creator's email<br/>No password set"]
     Password["Verify email and set organization password<br/>Invitation or manual admin setup"]
     Portal["Organization portal<br/>Switch and sign in as organization user"]
     Admin -->|Select welcome realm| Welcome
@@ -47,16 +47,17 @@ flowchart TD
 
 A cluster administrator prepares the initial user:
 
-1. Open `https://<base-domain>:<external-port>/keycloak/admin/` and sign in
-   with the Keycloak bootstrap credentials. For the local setup, these are
-   username `keycloak-admin` and password `admin`; see
+1. Open `https://<base-domain>/keycloak/admin/` and sign in
+   with the Keycloak bootstrap credentials from the installation; see
    [Access the Keycloak admin console](./access-keycloak). Use a
    private browser window if you already have a portal session.
 2. Switch from `master` to the `welcome` realm in the realm selector.
-3. Under **Users**, create the initial user with a username and email address,
-   and turn on **Email verified**.
+3. Under **Users**, create the initial user with a username, email address,
+   first name, and last name, and turn on **Email verified**. Missing names
+   must be supplied on the **Update profile** screen during the first login.
 4. Open that user's **Credentials** tab and set a password. Give the user
-   these credentials for the root portal login in step 1 below.
+   these credentials for the root portal login in step 1 below. If **Temporary**
+   is on, the user must update the password during the first login.
 
 Keep the admin console open for the organization account setup in step 3.
 
@@ -71,13 +72,8 @@ can instead register from the login page.
 
 ### 1. Open the portal
 
-Navigate to the portal URL and log in with the `welcome` user's credentials:
-
-- **Production**: `https://<base-domain>/`
-- **Kind**: `https://<base-domain>:8443/`
-
-For example, with the recommended `base_domain=portal.localhost`, the Kind URL
-is `https://portal.localhost:8443/`.
+Navigate to `https://<base-domain>/` and log in with the `welcome` user's
+credentials.
 
 After login the portal shows the **Organization management** panel, on a page
 titled "Welcome to the Platform Mesh Portal!". Its organization list is empty
@@ -92,7 +88,7 @@ Enter the organization name in the **Organization name** field and click
 **Onboard**. Platform Mesh creates an `Account` resource of type `org` and a
 dedicated Keycloak realm for the organization in the background.
 
-::: warning Incorrect password in the local portal popup
+::: warning Set the organization password before switching
 Before clicking **Switch**, complete the password setup in step 3 below.
 :::
 
@@ -102,8 +98,8 @@ organization workspace is ready.
 ### 3. Switch to the organization
 
 The organization's Keycloak realm, `<org-name>`, has its own user accounts.
-Onboarding copies only the creator's username and email from the `welcome`
-realm. It does not copy the password, name, or verified-email flag. Instead,
+Onboarding creates a user with the creator's email in the organization realm.
+It does not copy the password, name, or verified-email flag. Instead,
 Keycloak emails the creator an invitation link to verify the address and set a
 password for the new realm. Use that link before signing in to the
 organization; the `welcome` realm password does not work there.
@@ -111,16 +107,16 @@ organization; the `welcome` realm password does not work there.
 ::: warning SMTP required for invitation email
 The invitation email requires SMTP, which is not configured by default. Set
 `server`, `port`, and `fromAddress` under
-`components.services.security-operator.values.idp.smtp` in the
-`platform-mesh-profile` ConfigMap. The platform-mesh-operator chart has no
-values for these settings. Without SMTP, the email is not sent and the
+`components.services.pm-keycloak-operator.values.idp.smtp` in the
+`platform-mesh-profile` ConfigMap. Keep these settings in the source that owns
+the profile. Without SMTP, the email is not sent and the
 organization creator cannot sign in. Keycloak logs
 `Failed to send execute actions email: … Invalid sender address 'null'`, and
 the portal does not report an error.
 :::
 
-Without SMTP, for example on Kind, a Keycloak administrator prepares the
-account instead. Return to the admin console signed in with the Keycloak
+Without SMTP, a Keycloak administrator prepares the account instead.
+Return to the admin console signed in with the Keycloak
 admin credentials, switch from `welcome` to the `<org-name>` realm, and open
 **Users → `<user-email>`**. Edit the organization user that onboarding
 created; you do not need to create another user. Changes to the user in
@@ -132,7 +128,7 @@ created; you do not need to create another user. Changes to the user in
    **Temporary** on, and click **Save**. Give this password to the user.
 
 Click **Switch**. The portal redirects to the organization-scoped portal at
-`https://<org-name>.<base-domain>/` (Kind: `https://<org-name>.<base-domain>:8443/home/overview`).
+`https://<org-name>.<base-domain>/`.
 
 The browser is redirected through the new organization's Keycloak realm. For a
 first-time login in that realm you will go through several screens in sequence:
@@ -157,11 +153,13 @@ done the portal loads the organization home page.
 The user needs a kubeconfig that authenticates with the `kubectl oidc-login`
 plugin. In the example below:
 
-- `<base-domain>` is the Platform Mesh base domain.[^localhost-cli]
-- `<external-port>` is `443` for the production example or `8443` for Kind.
+- `<base-domain>` is the Platform Mesh base domain.
 - `<oidc-client-id>` is the Keycloak OIDC client ID for the `welcome-kubectl`
   client in the `welcome` realm; find it in the Keycloak admin console under
   **Clients → welcome-kubectl → Settings → Client ID**.
+- `<oidc-issuer-url>` must exactly match the `issuer` field at
+  `https://<base-domain>/keycloak/realms/welcome/.well-known/openid-configuration`.
+  For HTTPS on port 443, the advertised issuer omits `:443`.
 - `<base64-ca-bundle>` is a base64-encoded PEM bundle combining the kcp Root CA
   and the domain certificate CA (both are needed: kcp for the front-proxy TLS,
   the domain CA for the Keycloak OIDC endpoint).
@@ -169,7 +167,8 @@ plugin. In the example below:
 Install the
 [`kubectl oidc-login`](https://github.com/int128/kubelogin) plugin with
 `kubectl krew install oidc-login`, then confirm that `kubectl oidc-login` is
-available. Install [Krew](https://krew.sigs.k8s.io/) first if necessary. Build
+available. Upgrade an existing plugin with `kubectl krew upgrade oidc-login`.
+Install [Krew](https://krew.sigs.k8s.io/) first if necessary. Build
 the CA bundle and paste the output in place of each `<base64-ca-bundle>`
 placeholder below:
 
@@ -200,19 +199,19 @@ clusters:
   - name: base
     cluster:
       certificate-authority-data: <base64-ca-bundle>
-      server: https://kcp.api.<base-domain>:<external-port>/clusters/root:orgs
+      server: https://kcp.api.<base-domain>/clusters/root:orgs
   - name: default
     cluster:
       certificate-authority-data: <base64-ca-bundle>
-      server: https://kcp.api.<base-domain>:<external-port>/clusters/root:orgs
+      server: https://kcp.api.<base-domain>/clusters/root:orgs
   - name: workspace.kcp.io/current
     cluster:
       certificate-authority-data: <base64-ca-bundle>
-      server: https://kcp.api.<base-domain>:<external-port>/clusters/root:orgs
+      server: https://kcp.api.<base-domain>/clusters/root:orgs
   - name: workspace.kcp.io/previous
     cluster:
       certificate-authority-data: <base64-ca-bundle>
-      server: https://kcp.api.<base-domain>:<external-port>/clusters/root:orgs
+      server: https://kcp.api.<base-domain>/clusters/root:orgs
 contexts:
   - name: base
     context:
@@ -242,12 +241,12 @@ users:
           - oidc-login
           - get-token
           - --certificate-authority-data=<base64-domain-ca>
-          - --oidc-issuer-url=https://<base-domain>:<external-port>/keycloak/realms/welcome
+          - --oidc-issuer-url=<oidc-issuer-url>
           - --oidc-client-id=<oidc-client-id>
           - --oidc-extra-scope=offline_access
           - --oidc-extra-scope=email
           - --oidc-extra-scope=profile
-          - --oidc-use-pkce
+          - --oidc-pkce-method=S256
           - --grant-type=auto
         env: null
         interactiveMode: IfAvailable
@@ -256,8 +255,9 @@ users:
 
 ### 2. Create the organization account
 
-Using the new user's OIDC kubeconfig, apply an `Account` resource. The first
-`kubectl` call opens a browser window for the Keycloak login:
+Save the following as `account.yaml` and apply it using the new user's OIDC
+kubeconfig. The first `kubectl` call opens a browser window for the Keycloak
+login:
 
 ```yaml
 apiVersion: core.platform-mesh.io/v1alpha1
@@ -284,9 +284,21 @@ kubectl --kubeconfig ./user.kubeconfig get account <organization-name> --output 
 
 If it times out, inspect the Account conditions; do not patch generated resources.
 
-[^localhost-cli]: Browsers resolve `*.localhost`, but some command-line
-resolvers do not resolve `kcp.api.portal.localhost`. Configure local DNS or an
-explicit host entry before using `kubectl` with a `portal.localhost` instance.
+### 4. Access the organization
+
+Complete the organization user setup in [Switch to the organization](#_3-switch-to-the-organization).
+The `welcome` kubeconfig is for onboarding; organization access uses that
+organization's realm. Copy `user.kubeconfig` to `organization.kubeconfig` and change:
+
+- Every cluster `server` to `https://kcp.api.<base-domain>/clusters/root:orgs:<organization-name>`.
+- `--oidc-issuer-url` to the exact issuer advertised by the `<organization-name>` realm.
+- `--oidc-client-id` to the Client ID of the client named `kubectl` in that realm.
+
+Sign in with the organization's credentials and verify access:
+
+```shell
+kubectl --kubeconfig ./organization.kubeconfig get accountinfo account
+```
 
 ## Related
 
