@@ -28,10 +28,6 @@ How-to guides are task-focused. Use them when you already know what you want to 
 - [Access the OpenFGA playground](./access-openfga.md)
 - [Access the kcp admin workspace](./access-kcp-admin.md)
 
-## Operate the local setup
-
-- [Troubleshoot the local setup](./troubleshoot-local-setup.md)
-
 ## Related sections
 
 - [Tutorials](../tutorials/) - guided learning paths.
