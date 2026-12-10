@@ -15,7 +15,7 @@ If you want to try Platform Mesh locally first, start with the [Quickstart](../g
 ### Tools
 
 - `kubectl` targeting the destination cluster
-- Helm 3
+- Helm 3.x
 
 ### Cluster
 
@@ -23,13 +23,13 @@ If you want to try Platform Mesh locally first, start with the [Quickstart](../g
 - A default `StorageClass` that dynamically provisions ReadWriteOnce (RWO) volumes
 - At least **8 CPUs and 12 GB RAM** available for Platform Mesh workloads
 - Outbound access to `ghcr.io` (Helm charts, container images, OCM component)
+- A certificate strategy: a self-signed CA managed by cert-manager, or a certificate from your own CA (see step 3)
 
 ### Networking
 
 - A working LoadBalancer integration (required by the gateway controller)
 - DNS control over a base domain: both the apex (`platform.example.com`) and wildcard
   (`*.platform.example.com`) must resolve to the gateway's LoadBalancer address
-- A certificate strategy (see step 3)
 
 ## Installation steps
 
@@ -61,7 +61,7 @@ helm upgrade --install platform-mesh-prerequisites \
   --timeout 15m
 ```
 
-Second pre-req: Enable the bundled Traefik gateway controller (leave out if you are bringing
+Second pre-req: Enable the bundled Traefik gateway controller (skip this command entirely if you are bringing
 your own gateway; see [Bring your own gateway](#bring-your-own-gateway) below):
 
 ```shell
@@ -120,7 +120,7 @@ self_signed_certificates=true      # set to false if providing your own cert
 **Certificate options** (`self_signed_certificates`):
 
 - `true` - cert-manager creates a private self-signed CA and issues the domain certificate.
-  Clients must trust the generated CA (see [Verify the installation](#4-verify-the-installation)).
+  Browsers must trust the generated CA to access the Platform Mesh portal (see [Verify the installation](#4-verify-the-installation)).
 - `false` - certificate generation is disabled. Create the `domain-certificate` Secret in
   `platform-mesh-system` **before** running the chart:
 
@@ -210,8 +210,8 @@ The `PlatformMesh` resource status is the first place to look - it surfaces reco
 stage and errors, including transient ones from dependencies still starting up:
 
 ```shell
-kubectl --namespace platform-mesh-system \
-  get platformmesh platform-mesh --output yaml
+kubectl --namespace platform-mesh-system describe platformmesh platform-mesh
+kubectl --namespace platform-mesh-system get platformmesh platform-mesh --output yaml
 ```
 
 If the status does not identify the problem, check pods and Flux resources:
