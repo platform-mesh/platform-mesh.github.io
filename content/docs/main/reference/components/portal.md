@@ -28,7 +28,7 @@ Luigi `globalContext`, making it available to all child microfrontends without a
 
 ## Architecture
 
-The Portal repository is a thin application. Most of its behavior comes from two layers of libraries: the generic OpenMFP portal libraries provide the shell, and the Platform Mesh portal libraries plug in the Platform Mesh–specific implementations.
+The Portal is a thin application. Most of its behavior comes from two layers of libraries: the generic OpenMFP portal libraries provide the shell, and the Platform Mesh portal libraries plug in the Platform Mesh–specific implementations.
 
 ```
 Portal frontend (Angular)                  Portal backend (NestJS)
@@ -45,9 +45,9 @@ Portal frontend (Angular)                  Portal backend (NestJS)
 
 ## Repository
 
-- [github.com/platform-mesh/portal](https://github.com/platform-mesh/portal)
-- [github.com/platform-mesh/portal-ui-lib](https://github.com/platform-mesh/portal-ui-lib)
-- [github.com/platform-mesh/portal-server-lib](https://github.com/platform-mesh/portal-server-lib)
+- [github.com/platform-mesh/ui/tree/main/apps/portal](https://github.com/platform-mesh/ui/tree/main/apps/portal)
+- [github.com/platform-mesh/ui/tree/main/libs/portal-ui-lib](https://github.com/platform-mesh/ui/tree/main/libs/portal-ui-lib)
+- [github.com/platform-mesh/ui/tree/main/libs/portal-server-lib](https://github.com/platform-mesh/ui/tree/main/libs/portal-server-lib)
 
 ## Related
 

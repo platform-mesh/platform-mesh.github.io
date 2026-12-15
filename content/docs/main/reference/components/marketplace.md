@@ -63,7 +63,7 @@ The UI reads all runtime configuration from the Luigi node context injected by t
 
 ## Repository
 
-- [github.com/platform-mesh/marketplace-ui](https://github.com/platform-mesh/marketplace-ui)
+- [github.com/platform-mesh/ui/tree/main/apps/marketplace-ui](https://github.com/platform-mesh/ui/tree/main/apps/marketplace-ui)
 
 
 ## Related
