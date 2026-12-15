@@ -29,7 +29,7 @@ Outside an organization subdomain, both service providers return the welcome nod
 
 ## Repository
 
-- [github.com/platform-mesh/portal-server-lib](https://github.com/platform-mesh/portal-server-lib)
+- [github.com/platform-mesh/ui/tree/main/libs/portal-server-lib](https://github.com/platform-mesh/ui/tree/main/libs/portal-server-lib)
 
 ## Related
 

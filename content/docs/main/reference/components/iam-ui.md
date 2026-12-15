@@ -73,7 +73,7 @@ For local development, copy `.env-example` to `.env` and populate the required v
 
 ## Repository
 
-- [github.com/platform-mesh/iam-ui](https://github.com/platform-mesh/iam-ui)
+- [github.com/platform-mesh/ui/tree/main/apps/iam-ui](https://github.com/platform-mesh/ui/tree/main/apps/iam-ui)
 
 ## Related
 

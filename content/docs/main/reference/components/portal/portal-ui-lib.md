@@ -87,7 +87,7 @@ Every column, form field, and action is a `FieldDefinition`. Field definitions s
 
 When neither `listView` nor `detailView` is provided, default views are used. When `createView` is not provided, the view offers no way to create a resource.
 
-For the complete configuration reference and full `ContentConfiguration` examples, see the [generic UI guide](https://github.com/platform-mesh/portal-ui-lib/blob/main/docs/readme-generic-ui.md).
+For the complete configuration reference and full `ContentConfiguration` examples, see the [generic UI guide](https://github.com/platform-mesh/ui/blob/main/libs/portal-ui-lib/docs/readme-generic-ui.md).
 
 ## Angular configuration
 
@@ -107,8 +107,8 @@ A portal application that serves the web component bundle includes the library a
 
 ## Repository
 
-- [github.com/platform-mesh/portal-ui-lib](https://github.com/platform-mesh/portal-ui-lib)
-- [Generic UI guide](https://github.com/platform-mesh/portal-ui-lib/blob/main/docs/readme-generic-ui.md)
+- [github.com/platform-mesh/ui/tree/main/libs/portal-ui-lib](https://github.com/platform-mesh/ui/tree/main/libs/portal-ui-lib)
+- [Generic UI guide](https://github.com/platform-mesh/ui/blob/main/libs/portal-ui-lib/docs/readme-generic-ui.md)
 
 ## Related
 
