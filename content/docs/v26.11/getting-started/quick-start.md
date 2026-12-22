@@ -141,7 +141,8 @@ One or more HelmReleases have been failing for longer than `--stall-timeout` (de
 pmctl quickstart
 
 # Install specific version
-pmctl quickstart --version=v26.11.1
+platform_mesh_version=26.11.2
+pmctl quickstart --version="${platform_mesh_version}"
 
 # Custom cluster name
 pmctl quickstart --name=my-mesh

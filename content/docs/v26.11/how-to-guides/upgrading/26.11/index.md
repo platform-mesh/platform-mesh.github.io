@@ -32,8 +32,8 @@ You need:
 ```shell
 export KUBECONFIG=<kubeconfig of the cluster Platform Mesh runs in>
 export NS=platform-mesh-system
-export FROM=v26.10.2          # the installed version
-export V=26.11.0              # the version to upgrade to
+export FROM=v26.10.2                   # the installed version
+export platform_mesh_version=26.11.2  # the version to upgrade to
 export REPO=oci://ghcr.io/platform-mesh/helm-charts
 ```
 
@@ -50,7 +50,7 @@ export KUBECONFIG=$PWD/platform-mesh.kubeconfig
 # so that there is data to move.
 
 pmctl migrate --from v26.10.2
-pmctl quickstart --version $V        # does steps 2 to 4 at once
+pmctl quickstart --version ${platform_mesh_version}  # does steps 2 to 4 at once
 pmctl migrate --from v26.10.2 --phase after
 ```
 
@@ -81,7 +81,7 @@ Without the migration, OpenFGA comes up on an empty database after the upgrade, 
 
 ```shell
 helm upgrade platform-mesh-prerequisites $REPO/platform-mesh-prerequisites \
-  -n $NS --version $V --reset-then-reuse-values --wait
+  -n $NS --version ${platform_mesh_version} --reset-then-reuse-values --wait
 ```
 
 Use `--reset-then-reuse-values`, not `--reuse-values`, here and in step 4. `--reuse-values` ignores the defaults the new chart adds, and the operator chart then fails with `nil pointer evaluating interface {}.extraFeatureToggles`.
@@ -94,14 +94,14 @@ Helm does not touch the profile on an upgrade, and 26.11 needs a new one that po
 helm get values platform-mesh-operator -n $NS -o yaml > pm-values.yaml
 
 helm template platform-mesh-operator $REPO/platform-mesh-operator \
-  -n $NS --version $V -f pm-values.yaml --set-string ocm.version=$V \
+  -n $NS --version ${platform_mesh_version} -f pm-values.yaml --set-string ocm.version=${platform_mesh_version} \
   | yq 'select(.kind == "ConfigMap" and .metadata.name == "platform-mesh-profile")' \
-  > pm-profile-$V.yaml
+  > pm-profile-${platform_mesh_version}.yaml
 
-grep -c pm-openfga-operator pm-profile-$V.yaml   # must not be 0
+grep -c pm-openfga-operator pm-profile-${platform_mesh_version}.yaml   # must not be 0
 ```
 
-The result is the profile the chart ships for your `ocm.profile` (`kind` or `production`). If you changed the profile of your installation, make the same changes in `pm-profile-$V.yaml`. You can look them up in `pmctl-migrate/openfga-cnpg-profile-before.yaml`, which is the profile as it was before step 1.
+The result is the profile the chart ships for your `ocm.profile` (`kind` or `production`). If you changed the profile of your installation, make the same changes in `pm-profile-${platform_mesh_version}.yaml`. You can look them up in `pmctl-migrate/openfga-cnpg-profile-before.yaml`, which is the profile as it was before step 1.
 
 ## 4. Upgrade the operator chart and apply the profile
 
@@ -110,8 +110,8 @@ Run this as one command, so that the new operator never reconciles the old profi
 ```shell
 kubectl -n $NS annotate configmap platform-mesh-profile helm.sh/resource-policy=keep --overwrite && \
 helm upgrade platform-mesh-operator $REPO/platform-mesh-operator \
-  -n $NS --version $V --reset-then-reuse-values --set-string ocm.version=$V && \
-kubectl apply -f pm-profile-$V.yaml && \
+  -n $NS --version ${platform_mesh_version} --reset-then-reuse-values --set-string ocm.version=${platform_mesh_version} && \
+kubectl apply -f pm-profile-${platform_mesh_version}.yaml && \
 kubectl -n $NS annotate platformmesh platform-mesh \
   reconcile.fluxcd.io/requestedAt="$(date -u +%Y-%m-%dT%H:%M:%SZ)" --overwrite
 ```
