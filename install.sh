@@ -91,7 +91,7 @@ main() {
   version="${tag#v}"
 
   archive="${BINARY}_${version}_${os}_${arch}.tar.gz"
-  checksums="${BINARY}_${version}_checksums.txt"
+  checksums="platform-mesh_${version}_checksums.txt"
   base="https://github.com/${REPO}/releases/download/${tag}"
 
   tmp=$(mktemp -d)
@@ -100,8 +100,12 @@ main() {
   say "Downloading ${BINARY} ${tag} for ${os}/${arch}"
   download "${base}/${archive}" "${tmp}/${archive}" ||
     fail "cannot download ${base}/${archive}"
-  download "${base}/${checksums}" "${tmp}/${checksums}" ||
-    fail "cannot download ${base}/${checksums}"
+  if ! download "${base}/${checksums}" "${tmp}/${checksums}"; then
+    # Older releases published checksums under the pmctl name.
+    checksums="${BINARY}_${version}_checksums.txt"
+    download "${base}/${checksums}" "${tmp}/${checksums}" ||
+      fail "cannot download ${base}/${checksums}"
+  fi
 
   want=$(awk -v name="$archive" '$2 == name { print $1 }' "${tmp}/${checksums}")
   [ -n "$want" ] || fail "${checksums} has no checksum for ${archive}"
